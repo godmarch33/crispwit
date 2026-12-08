@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .smoke/
+
+# CI outputs: test reports and coverage, API docs, packed build artifact
+/reports/
+/docs-site/
+/dist/

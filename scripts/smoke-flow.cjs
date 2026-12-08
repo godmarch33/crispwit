@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- plain Node script */
 const { chromium, devices } = require('playwright');
 // Smoke test of the core loop on an iPhone viewport, light and dark.
-// Usage: npx next start -p 3124 && BASE_URL=http://localhost:3124 node scripts/smoke-flow.cjs
+// Usage: npm run build && PORT=3124 npm start, then npm run smoke (BASE_URL overrides the address)
 // Screenshots go to SHOTS_DIR (default .smoke/); fails on console errors.
 const path = require('node:path');
 const fs = require('node:fs');

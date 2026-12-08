@@ -1,6 +1,8 @@
+/** Content topics; days rotate through them. */
 export type Topic = "probability" | "money" | "data" | "ai" | "decisions";
 
-type TaskBase = {
+/** Fields every task has. */
+export type TaskBase = {
   id: string;
   prompt: string;
   /** Three hints, from a nudge to almost the answer. */
@@ -8,7 +10,9 @@ type TaskBase = {
   explanation: string;
 };
 
+/** Pick one of the `choices`; `answer` is the index of the right one. */
 export type ChoiceTask = TaskBase & { kind: "choice"; choices: string[]; answer: number };
+/** Type a number; anything within `tolerance` of `answer` counts. */
 export type NumberTask = TaskBase & {
   kind: "number";
   answer: number;
@@ -22,8 +26,10 @@ export type NumberTask = TaskBase & {
 /** "Spot the AI mistake": the user taps the step that is wrong. */
 export type SpotTask = Omit<TaskBase, "prompt"> & { kind: "spot"; intro: string; steps: string[]; answer: number };
 
+/** Any task the player can be given. */
 export type Task = ChoiceTask | NumberTask | SpotTask;
 
+/** One day of content, loaded from content/days/NNN-<id>.json. */
 export type Day = {
   id: string;
   topic: Topic;

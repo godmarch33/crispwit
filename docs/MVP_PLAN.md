@@ -54,6 +54,7 @@
 - **Бесплатно навсегда:** задача дня. **Plus открывает** (решение для MVP, 🤝 подтвердить в `Q3`): архив всех прошлых дней, треки по темам (повтор любых дней темы), статистику роста, 2 заморозки недели в месяц.
 - **Язык продукта:** американский английский. Язык документов: русский.
 - **Тесты:** каждая новая или изменённая функциональность приходит с модульными тестами (Vitest) в той же ветке; `npm test` входит в проверку каждой сессии.
+- **CI/CD:** GitHub Actions, одна обязательная проверка «CI result», артефакт — standalone-сборка с контрольной суммой и аттестацией, релизы по тегу. Подробно — в `docs/ci-cd.md`.
 - **Чистый код и TDD:** SOLID, GRASP, DRY, KISS, YAGNI, слои с импортами в одну сторону, лимиты размеров против god-модулей, цикл Red → Green → Refactor. Правила — в `CLAUDE.md`, разделы «Чистый код» и «TDD».
 
 ---
@@ -185,13 +186,14 @@
 - [ ] **L1** 🤖 **Тесты.**
   - Playwright e2e: основной цикл (взять за основу `scripts/smoke-flow.cjs`), квиз, оплата в sandbox Paddle, вход.
   - Модульные тесты для `dayState`, недели, `shareText`, проверки ответов. Сделано в ветке C1 (Vitest): `dates`, `progress`, `week`, `answers`, `shareText`, `tileStates`, загрузка `DAYS`, проверка контента. В L1 остаются e2e, CI и тесты компонентов (jsdom и Testing Library).
-  - CI в GitHub Actions: lint, tsc, `npm test`, `tokens:check`, `content:check`, build, e2e.
+  - CI в GitHub Actions: lint, tsc, `npm test`, `tokens:check`, `content:check`, build, e2e. Сделано в ветке `claude/L1-ci-cd` (кроме e2e квиза, оплаты и входа): workflows CI, Release, CodeQL, Docs on Pages, Dependabot; покрытие с порогами, документация TypeDoc, standalone-артефакт и smoke-тест этого артефакта в Playwright. В L1 остаются e2e-тесты и тесты компонентов, их надо добавить в `needs` джоба «CI result».
   - Заметка по правилам чистого кода: `src/components/challenge/TaskPlayer.tsx` — god-компонент (332 строки, 8 `useState`: попытки, подсказки, ввод трёх видов задач, шторка). По TDD сначала тесты, потом разделение: логику попыток и подсказок — в редьюсер `src/lib/` с модульными тестами, разметку — на компоненты выбора, числового ввода, шагов AI и шторки. `ChallengeFlow.tsx` (95 строк в одной функции): вынести экран идеи и предложение бонуса в отдельные компоненты, переходы между шагами — в lib.
-  - Заметка из C1: Playwright не в зависимостях проекта, `scripts/smoke-flow.cjs` сейчас запускается с `NODE_PATH` на внешнюю установку. Добавить `@playwright/test` в devDependencies.
+  - Заметка из C1 закрыта в `claude/L1-ci-cd`: `playwright` в devDependencies, smoke запускается через `npm run smoke`. Для e2e-тестов взять `@playwright/test` той же версии.
 - [ ] **L2** 🤖 **Деплой.**
   - Проект в Vercel: production на `crispwit.com` и `app.crispwit.com`, preview-окружение для веток, переменные окружения.
   - Редиректы с `crispwit.app` и `getcrispwit.com`.
   - Страницы ошибок 404 и 500 в стиле бренда.
+  - Заметка из CI: сборка уже standalone (`output: "standalone"`), CI пакует её в артефакт с аттестацией. Решить: Vercel собирает сам или выкладывает готовую сборку (`vercel deploy --prebuilt`). Ключи Vercel — в GitHub Environment `production` с обязательным одобрением.
   - Нужно от основателя: `O1`, `O4`.
 - [ ] **L3** 🤖 **Проход по доступности и устройствам.**
   - iPhone Safari и Android Chrome, клавиатура, VoiceOver на основном цикле, `prefers-reduced-motion`, размер шрифта 200%.
@@ -288,6 +290,14 @@
 ## 13. Журнал сессий
 
 Новые записи сверху. Формат: дата · задача · ветка или PR · что сделано · что осталось или риски.
+
+- 2026-12-09 · L1, часть CI/CD, по запросу основателя · `claude/L1-ci-cd` (поверх `claude/clean-code-rules`, PR #5) · Workflows:
+  - `ci.yml`: actionlint; lint, tsc, токены, контент; тесты с порогами покрытия, JUnit и HTML-отчётом; сборка в standalone, упаковка в воспроизводимый `tar.gz` с SHA-256 и аттестацией происхождения; smoke-тест этого же артефакта в Playwright со скриншотами; TypeDoc; `npm audit` и dependency review; итоговый «CI result».
+  - `release.yml` — по тегу вызывает CI и публикует релиз.
+  - `docs-pages.yml` — выкладывает документацию из CI на Pages, выключен переменной.
+  - `codeql.yml` — JS/TS и workflows; Dependabot.
+
+  Добавлены `output: "standalone"`, `.nvmrc`, `scripts/package-artifact.sh`, `typedoc.json`, `docs/ci-cd.md`, JSDoc ко всем экспортам lib (контракты), `playwright` в devDependencies. Локально: actionlint чистый (ловит внесённые ошибки), пороги покрытия роняют прогон при недоборе, `npm ci` на npm 10 проходит, архив воспроизводим, распакованный артефакт проходит smoke. Риски: на GitHub workflows ещё не запускались (запустятся в PR); Pages и ruleset для `main` настраивает основатель; moderate-уязвимость `minimatch` в typedoc (только dev, на прод не влияет).
 
 - 2026-12-09 · правила кода, по запросу основателя · `claude/clean-code-rules` · В `CLAUDE.md` добавлены разделы «Чистый код» (слои и направление импортов; SOLID, GRASP, DRY, KISS, YAGNI, закон Деметры, CQS, неизменяемость, fail fast, именование, правило бойскаута; лимиты размеров против god-модулей) и «TDD» (Red → Green → Refactor, тесты на контракт через публичный API, моки только на границах, контрактные тесты для нескольких реализаций). Шаги 4 и 5 протокола сессии ссылаются на них. Код C1 приведён к правилам по циклу TDD: калькулятор `calc` — в `scripts/lib/calc.mjs` (тесты перенесены первыми и упали, затем модуль), тексты ошибок схемы — в `schema-messages.mjs`, `checkDays` разбит на функции до 30 строк и до 3 параметров; 147 тестов зелёные. Нарушения в существующем коде записаны заметками: `TaskPlayer.tsx` и `ChallengeFlow.tsx` — в L1, `progress.ts` — в D3.
 

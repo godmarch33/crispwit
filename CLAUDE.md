@@ -18,10 +18,12 @@ Crispwit — ежедневная 5-минутная задача на мышл�
    - **Код соблюдает раздел «Чистый код»:** слои, принципы, лимиты размеров. Нарушения в чужом коде, который не трогаешь, запиши заметкой в план.
 5. **Проверь**:
    ```bash
-   npm run lint && npx tsc --noEmit && npm test && npm run tokens:check && npm run content:check && npm run build
+   npm run lint && npx tsc --noEmit && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
    ```
    - `content:check` запускается и сам перед `npm run build`.
-   - Для изменений интерфейса: запусти `npx next start` и `node scripts/smoke-flow.cjs`.
+   - Для изменений интерфейса: после сборки запусти `PORT=3124 npm start` и `npm run smoke`.
+   - После правки `.github/` прогони actionlint (команда в `docs/ci-cd.md`).
+   - CI повторяет эти проверки. Работа готова, когда в PR зелёная проверка **CI result**.
    - Посмотри скриншоты в светлой и тёмной теме на размере телефона.
    - Перечитай свой diff по чек-листу: тест появился раньше кода; файлы и функции в лимитах; импорты идут в одну сторону; нет неиспользуемого кода, параметров и «запаса на будущее».
 6. **Обнови план** в той же ветке:
@@ -136,6 +138,19 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - **Контрактные тесты:** у интерфейса с несколькими реализациями (хранилище, оплата) один общий набор тестов, который проходит каждая реализация.
 - **В описании PR** перечисли новые и изменённые контракты и тесты, которые их фиксируют.
 
+## CI/CD
+
+- GitHub Actions: `ci.yml` (проверки, тесты, сборка, артефакт, smoke, документация, аудит), `release.yml` (релиз по тегу `vX.Y.Z`), `docs-pages.yml`, `codeql.yml`, Dependabot. Подробно — в `docs/ci-cd.md`.
+- **Обязательная проверка — одна, CI result.** Новый job добавляй в его `needs`.
+- **Правила для workflows:**
+  - actions закрепляются по SHA коммита с комментарием версии;
+  - права по умолчанию `contents: read`, запись — только job, которому она нужна;
+  - `persist-credentials: false` в каждом `checkout`;
+  - у каждого job есть `timeout-minutes`;
+  - секреты — только через GitHub Environments.
+- **Экспорты — контракты.** Каждый экспорт из `src/lib`, `src/content`, `scripts/lib` и `share.ts` пишется с JSDoc-комментарием, иначе `npm run docs` падает. Новый модуль добавь в `entryPoints` в `typedoc.json`.
+- **Пороги покрытия** (`vitest.config.mts`) только поднимаются, не опускаются.
+
 ## Карта проекта
 
 - `src/app/(app)/today`, `src/app/(app)/challenge` — основной цикл.
@@ -144,5 +159,6 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - `src/lib/progress.ts` — прогресс (сейчас localStorage, после D3 — Supabase); `src/lib/week.ts` — неделя; `src/lib/answers.ts` — проверка ответов.
 - `src/styles/tokens.json` → `npm run tokens` → `src/styles/tokens.css`.
 - `scripts/` — генерация и проверка токенов, проверка контента, smoke-тест основного цикла. Логика проверки контента в `scripts/lib/`: `content-check.mjs` (правила), `calc.mjs` (калькулятор `calc`), `schema-messages.mjs` (тексты ошибок схемы).
-- `vitest.config.mts`, `*.test.ts`, `src/test/` — модульные тесты.
+- `vitest.config.mts`, `*.test.ts`, `src/test/` — модульные тесты; `reports/` — отчёты тестов и покрытия.
+- `.github/` — workflows и Dependabot; `docs/ci-cd.md` — как устроены CI/CD; `scripts/package-artifact.sh` — упаковка артефакта в `dist/`; `typedoc.json` — документация в `docs-site/`.
 - `docs/MVP_PLAN.md` — план; `docs/business-plan/` — бизнес-план и финмодель.
