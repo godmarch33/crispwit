@@ -14,6 +14,8 @@ export type NumberTask = TaskBase & {
   answer: number;
   /** Accepted absolute difference from `answer`. */
   tolerance: number;
+  /** Arithmetic that produces `answer`; `npm run content:check` recomputes it. Not used by the app. */
+  calc?: string;
   prefix?: string;
   suffix?: string;
 };

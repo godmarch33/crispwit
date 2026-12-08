@@ -1,0 +1,78 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "small-numbers",
+  "topic": "data",
+  "title": "Big percentages, small numbers",
+  "idea": [
+    "Percent changes sound dramatic when the starting number is tiny.",
+    "Always ask “percent of what?” and look for the raw numbers behind a headline.",
+    "Ups and downs in percent also don't cancel out the way you'd expect."
+  ],
+  "tasks": [
+    {
+      "id": "headline",
+      "kind": "number",
+      "prompt": "Headline: “Incidents up 50% this year!” Last year there were 2 incidents. How many were there this year?",
+      "answer": 3,
+      "tolerance": 0,
+      "calc": "2 * (1 + 0.5)",
+      "suffix": "incidents",
+      "hints": [
+        "What is 50% of 2?",
+        "50% of 2 is 1.",
+        "Add that to last year's 2."
+      ],
+      "explanation": "3. A “50% jump” here is one extra incident. Small bases make percentages look huge."
+    },
+    {
+      "id": "down-up",
+      "kind": "number",
+      "prompt": "A $100 stock falls 50%, then rises 50%. What is it worth now?",
+      "answer": 75,
+      "tolerance": 0,
+      "calc": "100 * (1 - 0.5) * (1 + 0.5)",
+      "prefix": "$",
+      "hints": [
+        "Do the two steps in order.",
+        "After the fall it's worth $50.",
+        "Now take 50% of $50 and add it."
+      ],
+      "explanation": "$75. The 50% rise is on $50, so it only adds $25. A 50% drop needs a 100% rise to recover."
+    },
+    {
+      "id": "meditation",
+      "kind": "choice",
+      "prompt": "A survey finds that people who meditate report being happier. Which conclusion is best supported?",
+      "choices": [
+        "Meditation makes people happier",
+        "Meditators and happiness are linked, but the survey can't say which causes which",
+        "Happy people shouldn't bother meditating",
+        "The survey must be wrong"
+      ],
+      "answer": 1,
+      "hints": [
+        "Was anyone randomly assigned to meditate?",
+        "A survey shows that two things go together, not why.",
+        "Maybe happier people are more likely to start meditating, or a third factor drives both."
+      ],
+      "explanation": "The survey shows a correlation. Without an experiment it can't tell whether meditation causes happiness, happiness leads to meditation, or something else (like free time) drives both."
+    }
+  ],
+  "star": {
+    "id": "ai-fahrenheit",
+    "kind": "spot",
+    "intro": "An AI assistant converts 72°F to Celsius. Tap the step that's wrong.",
+    "steps": [
+      "Subtract 32: 72 − 32 = 40.",
+      "Multiply by 9/5: 40 × 9/5 = 72.",
+      "So 72°F = 72°C."
+    ],
+    "answer": 1,
+    "hints": [
+      "Is 72°C a reasonable room temperature?",
+      "Going from Fahrenheit to Celsius makes the number smaller.",
+      "The factor should be 5/9, not 9/5."
+    ],
+    "explanation": "Step 2: multiply by 5/9, not 9/5. 40 × 5/9 ≈ 22.2, so 72°F ≈ 22°C, a normal room."
+  }
+}
