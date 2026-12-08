@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Wordmark } from "@/components/Wordmark";
 import { TOPIC_LABEL } from "@/content/days";
 import type { DateKey } from "@/lib/dates";
 import { puzzleNumber, type DayRecord, type Progress } from "@/lib/progress";
@@ -34,17 +35,32 @@ export function ResultView({ day, record, progress, today }: { day: Day; record:
     }
   }
 
+  const n = puzzleNumber(today);
+
   return (
-    <div className="flex flex-col gap-10">
-      <section className="mt-6">
-        <p className="text-[15px] font-semibold text-primary-text">
-          No. {puzzleNumber(today)}, {TOPIC_LABEL[day.topic]}
+    <div className="flex flex-col pb-[max(16px,env(safe-area-inset-bottom))]">
+      <section>
+        <p className="mt-4 text-[15px] font-semibold text-primary-text">
+          No. {n}, {TOPIC_LABEL[day.topic]}
         </p>
-        <h1 className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">{headline}</h1>
-        <div className="mt-7 [perspective:600px]">
-          <Tiles size="lg" animate states={tileStates(day, record.outcomes, null, record.starSkipped)} />
+        <h1 className="mt-2.5 text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">{headline}</h1>
+
+        {/* The card shows what the copied result carries: number, squares, how many on your own. */}
+        <div className="mt-6 rounded-2xl bg-surface px-[18px] pb-4 pt-[18px] ring-1 ring-inset ring-border">
+          <div className="flex items-center justify-between">
+            <Wordmark className="text-[19px]" />
+            <p className="text-[15px] text-ink-muted">No. {n}</p>
+          </div>
+          <div className="mt-4 [perspective:600px]">
+            <Tiles animate states={tileStates(day, record.outcomes, null, record.starSkipped)} />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <p className="text-[17px] font-bold">{own} of 3 on my own</p>
+            <p className="text-[15px] text-ink-muted">crispwit.com</p>
+          </div>
         </div>
-        <button type="button" onClick={copy} className="mt-8 h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
+
+        <button type="button" onClick={copy} className="mt-5 h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
           {copied === "ok" ? "Copied. Paste it anywhere." : "Copy your result"}
         </button>
         {copied === "fail" && (
@@ -53,17 +69,17 @@ export function ResultView({ day, record, progress, today }: { day: Day; record:
             <pre className="mt-2 select-all whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-[15px]">{text}</pre>
           </>
         )}
-        <p className="mt-3 text-[15px] text-ink-muted">Shares the squares only, never the answers.</p>
+        <p className="mt-2.5 text-[15px] text-ink-muted">Shares the squares only, never the answers.</p>
       </section>
 
-      <WeekStrip progress={progress} today={today} />
-
-      <div className="flex flex-col gap-2 pb-[max(16px,env(safe-area-inset-bottom))]">
-        <p className="text-[15px] text-ink-muted">Your next challenge unlocks at midnight.</p>
-        <Link href="/today" className="grid h-14 place-items-center rounded-full border-2 border-border text-[17px] font-bold">
-          Back to today
-        </Link>
+      <div className="mt-8">
+        <WeekStrip progress={progress} today={today} />
       </div>
+
+      <p className="mt-8 text-[15px] text-ink-muted">Your next challenge unlocks at midnight.</p>
+      <Link href="/today" className="mt-2.5 grid h-14 place-items-center rounded-full border-2 border-border text-[17px] font-bold">
+        Back to today
+      </Link>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { TOPIC_LABEL } from "@/content/days";
 import { dayFor, todayKey, updateDay, useProgress } from "@/lib/progress";
 import type { Outcome } from "@/lib/types";
 import { ResultView } from "./ResultView";
-import { TaskPlayer } from "./TaskPlayer";
+import { AiByline, TaskPlayer } from "./TaskPlayer";
 import { Tiles, tileStates } from "./Tiles";
 
 export function ChallengeFlow() {
@@ -22,6 +22,10 @@ export function ChallengeFlow() {
     updateDay(today, day.id, (r) => ({ ...r, outcomes: { ...r.outcomes, [id]: o }, step: next, ...(next === 6 && !r.doneAt ? { doneAt: new Date().toISOString() } : {}) }));
 
   const current = step >= 1 && step <= 3 ? step - 1 : step === 5 ? 3 : null;
+  // The idea reads as a lede, the explanation, and the day's takeaway in its own block.
+  const [lede, ...more] = day.idea;
+  const takeaway = more.at(-1);
+  const body = more.slice(0, -1);
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-4">
@@ -34,16 +38,16 @@ export function ChallengeFlow() {
 
       <main className="flex flex-1 flex-col">
         {step === 0 && (
-          <article className="flex flex-1 flex-col gap-5">
-            <p className="mt-6 text-[15px] font-semibold text-primary-text">{TOPIC_LABEL[day.topic]}</p>
-            <h1 className="-mt-2 text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">{day.title}</h1>
-            <div className="flex max-w-[34ch] flex-col gap-4 text-[19px] leading-relaxed">
-              {day.idea.map((p, i) => (
-                <p key={i} className={i === day.idea.length - 1 ? "font-semibold" : ""}>
-                  {p}
-                </p>
-              ))}
-            </div>
+          <article className="flex flex-1 flex-col">
+            <p className="mt-5 text-[15px] font-semibold text-primary-text">{TOPIC_LABEL[day.topic]}</p>
+            <h1 className="mt-2.5 text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">{day.title}</h1>
+            <p className="mt-5 max-w-[30ch] text-[22px] font-semibold leading-[1.35] tracking-[-0.01em] text-pretty">{lede}</p>
+            {body.map((p, i) => (
+              <p key={i} className="mt-4 max-w-[34ch] text-[19px] leading-[1.55] text-pretty">
+                {p}
+              </p>
+            ))}
+            {takeaway && <p className="mt-6 rounded-xl bg-primary-soft px-[18px] py-4 text-[19px] font-bold leading-[1.4]">{takeaway}</p>}
             <div className="sticky bottom-0 mt-auto bg-bg/95 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
               <button type="button" onClick={() => go(1)} className="h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
                 Start challenge 1
@@ -62,14 +66,25 @@ export function ChallengeFlow() {
         )}
 
         {step === 4 && (
-          <article className="flex flex-1 flex-col gap-5">
-            <div className="mt-10 grid h-20 w-20 place-items-center rounded-2xl bg-star-soft text-4xl text-star" aria-hidden>
+          <article className="flex flex-1 flex-col">
+            <div className="mt-8 grid size-[72px] place-items-center rounded-[14px] bg-star-soft text-[32px] leading-none text-star" aria-hidden>
               ★
             </div>
-            <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">One more. The tricky one.</h1>
-            <p className="max-w-[34ch] text-[19px] leading-relaxed text-ink-muted">
+            <h1 className="mt-5 text-[34px] font-extrabold leading-[1.05] tracking-tight text-balance">One more. The tricky one.</h1>
+            <p className="mt-3.5 max-w-[34ch] text-[19px] leading-[1.55] text-ink-muted">
               An AI assistant makes a mistake with today&apos;s idea. Find it on your own and the day gets a star.
             </p>
+            {day.star.kind === "spot" && (
+              // A fading preview of the reasoning you are about to check; the next screen shows it in full.
+              <div aria-hidden className="mt-6 rounded-xl bg-surface px-4 pb-[18px] pt-3.5 ring-1 ring-inset ring-border [mask-image:linear-gradient(black_50%,transparent)]">
+                <AiByline />
+                {day.star.steps.slice(0, 2).map((s, i) => (
+                  <p key={i} className="mt-2.5 text-[16px] leading-[1.45]">
+                    {s}
+                  </p>
+                ))}
+              </div>
+            )}
             <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-bg/95 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
               <button type="button" onClick={() => go(5)} className="h-14 rounded-full bg-primary text-[17px] font-bold text-on-primary">
                 Find the mistake
@@ -81,7 +96,7 @@ export function ChallengeFlow() {
           </article>
         )}
 
-        {step === 5 && <TaskPlayer key={day.star.id} task={day.star} label="Bonus" onDone={(o) => finishTask(day.star.id, o, 6)} />}
+        {step === 5 && <TaskPlayer key={day.star.id} task={day.star} label="Bonus" star onDone={(o) => finishTask(day.star.id, o, 6)} />}
 
         {step >= 6 && <ResultView day={day} record={record} progress={progress} today={today} />}
       </main>
