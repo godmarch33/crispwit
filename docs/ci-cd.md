@@ -21,7 +21,7 @@ title: CI/CD
 | Job | Что проверяет | Артефакт |
 |---|---|---|
 | Workflow lint | `actionlint` вместе с `shellcheck` для всех workflows | — |
-| Lint, types, tokens, content | ESLint, `tsc --noEmit`, контраст палитры, `content:check` | — |
+| Lint, types, tokens, content | ESLint, `npm run typecheck` (`next typegen`, затем `tsc --noEmit`: на чистой копии без `next typegen` нет типов маршрутов вроде `LayoutProps`), контраст палитры, `content:check` | — |
 | Unit tests and coverage | Vitest с порогами покрытия для `src/lib/**` и `scripts/lib/**`; аннотации упавших тестов в PR; сводка покрытия в отчёте job | `test-reports`: JUnit, HTML и lcov покрытия |
 | Build and package | `npm run build` (сначала `content:check`) и упаковка standalone-сервера; на push — аттестация происхождения сборки | `crispwit-build`: `crispwit-<версия>-<коммит>.tar.gz` и `.sha256` |
 | Smoke test of the artifact | скачивает тот же артефакт, сверяет SHA-256, запускает `node server.js` и проходит основной цикл в Playwright в светлой и тёмной теме | `smoke-screenshots` |
@@ -78,7 +78,7 @@ PORT=3000 node crispwit/server.js
 ## Те же проверки локально
 
 ```bash
-npm run lint && npx tsc --noEmit && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
+npm run lint && npm run typecheck && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
 npm run package                                         # dist/crispwit-*.tar.gz
 PORT=3124 npm start & npm run smoke                     # тот же сервер, что в артефакте
 docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после правки workflows

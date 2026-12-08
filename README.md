@@ -12,6 +12,7 @@ Brand identity: crispwit.com · GitHub `crispwit` · npm `@crispwit/*` · @crisp
 ```bash
 npm install
 npm run dev            # http://localhost:3000, token preview at /design
+npm run typecheck      # route types (next typegen) + tsc
 npm test               # unit tests (npm run test:watch to watch, npm run test:coverage for coverage)
 npm run content:check  # validate content/days/*.json (also runs before every build)
 npm run docs           # API docs into docs-site/

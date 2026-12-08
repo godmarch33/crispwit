@@ -18,7 +18,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
    - **Код соблюдает раздел «Чистый код»:** слои, принципы, лимиты размеров. Нарушения в чужом коде, который не трогаешь, запиши заметкой в план.
 5. **Проверь**:
    ```bash
-   npm run lint && npx tsc --noEmit && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
+   npm run lint && npm run typecheck && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
    ```
    - `content:check` запускается и сам перед `npm run build`.
    - Для изменений интерфейса: после сборки запусти `PORT=3124 npm start` и `npm run smoke`.
