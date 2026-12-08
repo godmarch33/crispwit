@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "tokens": "node scripts/build-tokens.mjs",
+    "tokens:check": "python3 scripts/validate-palette.py"
   },
   "dependencies": {
     "next": "16.5.1",

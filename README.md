@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crispwit
 
-## Getting Started
+Daily 5-minute thinking challenge (money, odds, data, AI literacy) for US adults.
+Next.js 16 · TypeScript · Tailwind CSS v4.
 
-First, run the development server:
+Brand identity: crispwit.com · GitHub `crispwit` · npm `@crispwit/*` · @crispwit (YouTube: @crispwitapp).
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000, token preview at /design
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Design tokens: palette D "Petrol & Amber"
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`src/styles/tokens.json` is the single source of truth (light + dark).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run tokens        # regenerate src/styles/tokens.css (CSS vars --cw-* + Tailwind utilities)
+npm run tokens:check  # WCAG contrast + CIEDE2000 separation under protan/deutan/tritan simulation
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rules:
+- `primary` (petrol) is the brand and the main action colour.
+- `win` (amber) is reserved for tasks the user solved **without help**. Never use it for generic CTAs.
+- Game states `win` / `hint` / `missed` / `star` are for fills, icons and charts. Text stays `ink` / `ink-muted`.
+- Share card emoji: 🟧 solved · 🟦 hint · ⬛ missed · ⭐ perfect · ⬜ not played.
+- Every pair of game states stays ≥ 15 ΔE00 apart under all three colour-blindness simulations; `tokens:check` fails otherwise.
