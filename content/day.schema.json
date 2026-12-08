@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://crispwit.com/schema/day.json",
+  "title": "Crispwit day",
+  "description": "One day of content: a 60-second idea, 3 tasks and a bonus “spot the AI mistake”. One file per day in content/days/, named NNN-<id>.json. Checked by `npm run content:check`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "topic", "title", "idea", "tasks", "star"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "$ref": "#/definitions/slug",
+      "description": "Stable day id, also the file name after the number. Stored in user progress: never rename a published day."
+    },
+    "topic": {
+      "enum": ["probability", "money", "data", "ai", "decisions"],
+      "description": "Topics rotate: probability → money → ai → data → decisions."
+    },
+    "title": { "$ref": "#/definitions/text", "description": "Headline of the idea screen." },
+    "idea": {
+      "type": "array",
+      "description": "The 60-second idea: a lede, 0–2 paragraphs of explanation, and the takeaway last.",
+      "minItems": 2,
+      "maxItems": 4,
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "Exactly 3 core tasks, in the order they are played.",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "discriminator": { "propertyName": "kind" },
+        "oneOf": [{ "$ref": "#/definitions/choiceTask" }, { "$ref": "#/definitions/numberTask" }]
+      }
+    },
+    "star": { "$ref": "#/definitions/spotTask" }
+  },
+  "definitions": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Lowercase words joined by hyphens, e.g. \"rule-of-72\"."
+    },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "hints": {
+      "type": "array",
+      "description": "Exactly 3 hints, from a nudge to almost the answer.",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "explanation": {
+      "$ref": "#/definitions/text",
+      "description": "Shown after the answer: the result first, then why, in 1–3 sentences."
+    },
+    "choiceTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "choices", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "choice" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/text" }
+        },
+        "answer": { "type": "integer", "minimum": 0, "description": "Index of the right choice, counting from 0." },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "numberTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "answer", "tolerance", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "number" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "answer": { "type": "number" },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Accepted absolute difference from the answer. 0 means exact."
+        },
+        "calc": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional arithmetic that produces the answer, e.g. \"0.01 * (10000 - 10000 / 1000)\". The check fails unless the result is within tolerance of the answer. Supports + - * / ^, parentheses and round, floor, ceil, abs, sqrt, ln, log10, exp, min, max."
+        },
+        "prefix": { "type": "string", "minLength": 1, "description": "Shown before the input, e.g. \"$\"." },
+        "suffix": { "type": "string", "minLength": 1, "description": "Shown after the input, e.g. \"years\"." },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "spotTask": {
+      "type": "object",
+      "description": "Spot the AI mistake: the player taps the first wrong step.",
+      "additionalProperties": false,
+      "required": ["id", "kind", "intro", "steps", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "spot" },
+        "intro": { "$ref": "#/definitions/text" },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": { "$ref": "#/definitions/text" }
+        },
+        "answer": { "type": "integer", "minimum": 0, "description": "Index of the first wrong step, counting from 0." },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    }
+  }
+}

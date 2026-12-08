@@ -16,11 +16,11 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 4. **Сделай задачу полностью** по её критериям «Готово, когда». Не расширяй объём: всё, что заметил вне задачи, допиши заметкой в план, в соответствующий этап.
 5. **Проверь**:
    ```bash
-   npm run lint && npx tsc --noEmit && npm run tokens:check && npm run build
+   npm run lint && npx tsc --noEmit && npm run tokens:check && npm run content:check && npm run build
    ```
+   - `content:check` запускается и сам перед `npm run build`.
    - Для изменений интерфейса: запусти `npx next start` и `node scripts/smoke-flow.cjs`.
    - Посмотри скриншоты в светлой и тёмной теме на размере телефона.
-   - После задачи C1 добавь в проверку `npm run content:check`.
 6. **Обнови план** в той же ветке:
    - статус задачи `[r]`;
    - сводку прогресса и строку «Следующая задача для агента»;
@@ -38,6 +38,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - **Не выдумывай статистику** («решают 31% людей») и отзывы. Такие цифры — только из реальных данных.
 - **Контент задач:**
   - каждый ответ пересчитай вручную и приведи расчёт в описании коммита или PR;
+  - у числовых задач заполняй `calc`: `content:check` пересчитает ответ;
   - 3 подсказки от намёка к почти-ответу;
   - без медицинских и личных финансовых советов.
 - **Подписка:**
@@ -60,8 +61,8 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 
 - `src/app/(app)/today`, `src/app/(app)/challenge` — основной цикл.
 - `src/components/challenge/` — Today, плеер задачи, результат, неделя, клетки, текст для шеринга.
-- `src/content/days.ts` — контент (после C1 переедет в `content/days/*.json`).
+- `content/days/NNN-<id>.json` — контент, один файл на день; схема `content/day.schema.json`, правила в `content/README.md`, проверка `npm run content:check`. `src/content/days.ts` подгружает файлы.
 - `src/lib/progress.ts` — прогресс (сейчас localStorage, после D3 — Supabase).
 - `src/styles/tokens.json` → `npm run tokens` → `src/styles/tokens.css`.
-- `scripts/` — генерация и проверка токенов, smoke-тест основного цикла.
+- `scripts/` — генерация и проверка токенов, проверка контента, smoke-тест основного цикла.
 - `docs/MVP_PLAN.md` — план; `docs/business-plan/` — бизнес-план и финмодель.

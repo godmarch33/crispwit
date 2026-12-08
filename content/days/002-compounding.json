@@ -1,0 +1,82 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "compounding",
+  "topic": "money",
+  "title": "Interest on interest",
+  "idea": [
+    "Compound interest means you earn interest on your interest, not only on what you put in.",
+    "It looks slow at first and then speeds up. That's why time matters more than the amount you start with.",
+    "A handy shortcut, the rule of 72: divide 72 by the yearly rate to get the years it takes to double."
+  ],
+  "tasks": [
+    {
+      "id": "two-years",
+      "kind": "choice",
+      "prompt": "You put $1,000 in an account that earns 10% a year, compounded yearly. How much is there after 2 years?",
+      "choices": [
+        "$1,020",
+        "$1,100",
+        "$1,200",
+        "$1,210"
+      ],
+      "answer": 3,
+      "hints": [
+        "Work it out one year at a time.",
+        "After year 1 you have $1,100.",
+        "Year 2 earns 10% of $1,100, not of $1,000."
+      ],
+      "explanation": "$1,210. Year 1 adds $100; year 2 adds $110 because it earns on $1,100."
+    },
+    {
+      "id": "rule-of-72",
+      "kind": "number",
+      "prompt": "Using the rule of 72: at 6% a year, about how many years does it take for money to double?",
+      "answer": 12,
+      "tolerance": 0,
+      "calc": "72 / 6",
+      "suffix": "years",
+      "hints": [
+        "Rule of 72: years ≈ 72 ÷ rate.",
+        "The rate here is 6.",
+        "72 ÷ 6 = ?"
+      ],
+      "explanation": "About 12 years: 72 ÷ 6 = 12. The exact answer is 11.9 years."
+    },
+    {
+      "id": "monthly-saving",
+      "kind": "choice",
+      "prompt": "You invest $200 a month for 30 years at 7% a year. Roughly how much do you end up with?",
+      "choices": [
+        "$72,000",
+        "$120,000",
+        "$244,000",
+        "$500,000"
+      ],
+      "answer": 2,
+      "hints": [
+        "$72,000 is just what you put in: $200 × 360 months.",
+        "At 7%, money doubles roughly every 10 years.",
+        "Early deposits double about 3 times. The total is a lot more than you put in, but less than $500k."
+      ],
+      "explanation": "About $244,000. You put in $72,000; the other ~$172,000 is growth, most of it in the last decade."
+    }
+  ],
+  "star": {
+    "id": "ai-card-apr",
+    "kind": "spot",
+    "intro": "An AI assistant explains a credit card that charges 2% a month. Tap the step where it first goes wrong.",
+    "steps": [
+      "Simple rate: 2% × 12 months = 24% a year.",
+      "With monthly compounding, a balance grows by 1.02¹² ≈ 1.268 in a year.",
+      "So the effective yearly rate is 12.68%.",
+      "That's lower than 24%, so compounding works in your favour."
+    ],
+    "answer": 2,
+    "hints": [
+      "Check what 1.268 means as a percentage.",
+      "Growing by a factor of 1.268 means growing by 26.8%.",
+      "The AI dropped a digit in step 3."
+    ],
+    "explanation": "Step 3: 1.268 means +26.8% a year, not 12.68%. Compounding makes the card more expensive than 24%, so step 4 is wrong too because it rests on step 3."
+  }
+}

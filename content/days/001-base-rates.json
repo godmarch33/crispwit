@@ -1,0 +1,82 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "base-rates",
+  "topic": "probability",
+  "title": "Accuracy isn't the whole story",
+  "idea": [
+    "A test can be 99% accurate and still be wrong most of the time it says “yes”.",
+    "The trick is the base rate: how common the thing is before you test. When something is rare, even a small error rate produces more false alarms than true hits.",
+    "Today: count real people, not percentages."
+  ],
+  "tasks": [
+    {
+      "id": "coin-streak",
+      "kind": "choice",
+      "prompt": "A fair coin lands heads 5 times in a row. What's the chance the next flip is heads?",
+      "choices": [
+        "Less than 50%",
+        "Exactly 50%",
+        "More than 50%",
+        "About 97%"
+      ],
+      "answer": 1,
+      "hints": [
+        "Does the coin remember what it did before?",
+        "Each flip is independent of the ones before it.",
+        "A fair coin has the same odds on every single flip."
+      ],
+      "explanation": "50%. Flips are independent, so a streak changes nothing. Expecting tails to be “due” is the gambler's fallacy."
+    },
+    {
+      "id": "false-positives",
+      "kind": "number",
+      "prompt": "A condition affects 1 in 1,000 people. A test flags 1% of healthy people by mistake. If 10,000 people take it, about how many healthy people get a false positive?",
+      "answer": 100,
+      "tolerance": 1,
+      "calc": "0.01 * (10000 - 10000 / 1000)",
+      "suffix": "people",
+      "hints": [
+        "First work out how many of the 10,000 are healthy.",
+        "About 10 people have the condition, so about 9,990 are healthy.",
+        "Take 1% of 9,990."
+      ],
+      "explanation": "About 100. Roughly 9,990 people are healthy, and 1% of them is 99.9, so about 100 false alarms."
+    },
+    {
+      "id": "positive-result",
+      "kind": "choice",
+      "prompt": "Same 10,000 people: the ~10 who have the condition all test positive, plus ~100 false positives. You test positive. What's the chance you actually have it?",
+      "choices": [
+        "About 99%",
+        "About 50%",
+        "About 9%",
+        "About 1%"
+      ],
+      "answer": 2,
+      "hints": [
+        "How many positive results are there in total?",
+        "10 true positives + 100 false positives = 110 positives.",
+        "Only 10 of those 110 people are actually sick."
+      ],
+      "explanation": "About 9%: 10 real cases out of 110 positive results. A positive result raises the odds from 0.1% to 9%, but it's far from certain."
+    }
+  ],
+  "star": {
+    "id": "ai-confuses-conditional",
+    "kind": "spot",
+    "intro": "An AI assistant explains the same test. Tap the step where it first goes wrong.",
+    "steps": [
+      "1 in 1,000 people have the condition, so P(sick) = 0.001.",
+      "The test catches 99% of real cases, so P(positive | sick) = 0.99.",
+      "Therefore P(sick | positive) = 0.99.",
+      "So if you test positive, you are almost certainly sick."
+    ],
+    "answer": 2,
+    "hints": [
+      "Steps 1 and 2 restate the facts. Where does it start concluding?",
+      "“Positive if sick” and “sick if positive” are different questions.",
+      "You worked out the real answer yourself a minute ago: about 9%."
+    ],
+    "explanation": "Step 3 flips the condition. P(positive | sick) is 99%, but P(sick | positive) is only about 9% because false positives outnumber real cases. Step 4 follows from the error."
+  }
+}
