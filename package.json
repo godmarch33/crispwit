@@ -48,7 +48,7 @@
     "patch-package": "8.0.1",
     "tailwindcss": "4.3.5",
     "typedoc": "^0.28.20",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^4.1.12"
   },
   "overrides": {
