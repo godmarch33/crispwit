@@ -5,6 +5,8 @@ import { playTask, seedProgress } from "./support/player";
 import { expect, test } from "./support/test";
 
 // A new player starts today (No. 9), so they play the first day of content.
+// Text is matched exactly: with cacheComponents the pages left behind stay in the DOM, hidden,
+// and a partial match can also hit them (the result headline "One on your own. Done for today.").
 const TODAY = "2026-12-09";
 const day = DAYS[0];
 
@@ -24,7 +26,7 @@ test("a new player solves the whole day on their own and copies a spoiler-free r
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(day.title);
   await page.getByRole("button", { name: "Start challenge 1" }).click();
   for (const [i, task] of day.tasks.entries()) {
-    await expect(page.getByText(`Challenge ${i + 1} of 3`)).toBeVisible();
+    await expect(page.getByText(`Challenge ${i + 1} of 3`, { exact: true })).toBeVisible();
     await playTask(page, task, "clean");
     await expect(page.getByRole("heading", { name: "You solved it on your own." })).toBeVisible();
     await page.getByRole("button", { name: "Continue" }).click();
@@ -40,7 +42,7 @@ test("a new player solves the whole day on their own and copies a spoiler-free r
 
   await page.getByRole("link", { name: "Back to today", exact: true }).click();
   await expect(page.getByRole("link", { name: "See your result" })).toBeVisible();
-  await expect(page.getByText("Perfect day. All three on your own, plus the bonus.")).toBeVisible();
+  await expect(page.getByText("Perfect day. All three on your own, plus the bonus.", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Wednesday: perfect day" })).toBeVisible();
 });
 
@@ -59,12 +61,12 @@ test("hints and misses color the squares, and only clean solves count", async ({
   await page.getByRole("button", { name: "Skip and finish" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("One on your own. Done for today.");
-  await expect(page.getByText("1 of 3 on my own")).toBeVisible();
+  await expect(page.getByText("1 of 3 on my own", { exact: true })).toBeVisible();
   for (const name of ["Challenge 1: solved on your own", "Challenge 2: solved with a hint", "Challenge 3: missed", "Bonus: skipped"]) {
     await expect(page.getByRole("listitem", { name })).toBeVisible();
   }
   await page.getByRole("link", { name: "Back to today", exact: true }).click();
-  await expect(page.getByText("Done for today.")).toBeVisible();
+  await expect(page.getByText("Done for today.", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Wednesday: done with help" })).toBeVisible();
 });
 
@@ -73,14 +75,14 @@ test("a player who leaves mid-day picks up where they stopped", async ({ page })
   await page.getByRole("button", { name: "Start challenge 1" }).click();
   await playTask(page, day.tasks[0], "clean");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Challenge 2 of 3")).toBeVisible();
+  await expect(page.getByText("Challenge 2 of 3", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Close and go back to today" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await page.reload();
   await expect(page.getByRole("listitem", { name: "Challenge 2: in progress" })).toBeVisible();
   await page.getByRole("link", { name: "Continue" }).click();
-  await expect(page.getByText("Challenge 2 of 3")).toBeVisible();
+  await expect(page.getByText("Challenge 2 of 3", { exact: true })).toBeVisible();
   await expect(page.getByRole("listitem", { name: "Challenge 1: solved on your own" })).toBeVisible();
 });
 
@@ -95,7 +97,7 @@ test("a returning player gets the next day's challenge and the week keeps yester
   await seedProgress(page, progress);
 
   await page.goto("/today");
-  await expect(page.getByText("No. 9", { exact: false })).toBeVisible();
+  await expect(page.getByText(/^No\. 9, /)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DAYS[1].title);
   await expect(page.getByRole("link", { name: "Start" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Tuesday: perfect day" })).toBeVisible();
