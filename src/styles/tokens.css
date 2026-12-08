@@ -21,6 +21,9 @@
   --cw-star: #982068;
   --cw-star-soft: #F7E3EE;
   --cw-focus: #C47200;
+  --cw-band: #0B5F63;
+  --cw-on-band: #FFFFFF;
+  --cw-on-band-muted: #BFE0E1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -46,6 +49,9 @@
     --cw-star: #C84098;
     --cw-star-soft: #34162A;
     --cw-focus: #F2A93B;
+    --cw-band: #0F3A3D;
+    --cw-on-band: #E8F1F1;
+    --cw-on-band-muted: #A9CFD1;
   }
 }
 
@@ -71,6 +77,9 @@
   --cw-star: #C84098;
   --cw-star-soft: #34162A;
   --cw-focus: #F2A93B;
+  --cw-band: #0F3A3D;
+  --cw-on-band: #E8F1F1;
+  --cw-on-band-muted: #A9CFD1;
 }
 
 /* Tailwind v4: exposes tokens as utilities, e.g. bg-surface, text-ink, bg-win, border-border */
@@ -95,4 +104,7 @@
   --color-star: var(--cw-star);
   --color-star-soft: var(--cw-star-soft);
   --color-focus: var(--cw-focus);
+  --color-band: var(--cw-band);
+  --color-on-band: var(--cw-on-band);
+  --color-on-band-muted: var(--cw-on-band-muted);
 }

@@ -9,9 +9,9 @@ export default function Home() {
       <p className="text-ink-muted text-lg">
         A daily thinking challenge on money, odds, data and AI. Solve it yourself and keep your week on track.
       </p>
-      <button className="h-12 rounded-xl bg-primary px-6 font-semibold text-on-primary">
+      <Link href="/today" className="grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary">
         Try today&apos;s challenge
-      </button>
+      </Link>
       <Link href="/design" className="text-sm text-primary-text underline underline-offset-4">
         Design tokens
       </Link>

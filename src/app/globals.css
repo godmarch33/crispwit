@@ -2,7 +2,7 @@
 @import "../styles/tokens.css";
 
 @theme inline {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -13,4 +13,20 @@ html {
 :focus-visible {
   outline: 2px solid var(--cw-focus);
   outline-offset: 2px;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.96); opacity: 0.4; }
+  60% { transform: scale(1.02); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes tile-in {
+  0% { transform: rotateX(90deg); opacity: 0; }
+  100% { transform: rotateX(0); opacity: 1; }
 }

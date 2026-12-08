@@ -49,7 +49,7 @@ def de2000(l1, l2):
     return math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH))
 
 TEXT_PAIRS = [("ink", "bg", 7), ("ink", "surface", 7), ("ink-muted", "bg", 4.5), ("ink-muted", "surface", 4.5),
-              ("on-primary", "primary", 4.5), ("on-win", "win", 4.5), ("primary-text", "bg", 4.5), ("primary-text", "surface", 4.5)]
+              ("on-primary", "primary", 4.5), ("on-win", "win", 4.5), ("primary-text", "bg", 4.5), ("primary-text", "surface", 4.5), ("on-band", "band", 7), ("on-band-muted", "band", 4.5)]
 UI_PAIRS = [(s, "surface", 3) for s in ("primary", "win", "hint", "missed", "star")]
 STATES = ["win", "hint", "missed", "star"]
 MIN_DE = 15
