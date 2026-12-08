@@ -1,0 +1,71 @@
+# ZAP baseline rules for scripts/zap-baseline.sh (OWASP Top 10 web scan). Every rule fails CI,
+# except the ones below marked INFO (informational, listed in the report) or WARN (accepted risk, reason given).
+# Change a rule's level only with a reason in this file and in docs/security.md.
+# Format: rule id <tab> IGNORE|INFO|WARN|FAIL <tab> (name) reason
+10003	FAIL	(Vulnerable JS Library (Powered by Retire.js))
+10009	FAIL	(In Page Banner Information Leak)
+10010	FAIL	(Cookie No HttpOnly Flag)
+10011	FAIL	(Cookie Without Secure Flag)
+10015	INFO	(Re-examine Cache-control Directives) informational: cache hints for static files
+10017	FAIL	(Cross-Domain JavaScript Source File Inclusion)
+10019	FAIL	(Content-Type Header Missing)
+10020	FAIL	(Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10023	FAIL	(Information Disclosure - Debug Error Messages)
+10024	FAIL	(Information Disclosure - Sensitive Information in URL)
+10025	FAIL	(Information Disclosure - Sensitive Information in HTTP Referrer Header)
+10026	FAIL	(HTTP Parameter Override)
+10027	INFO	(Information Disclosure - Suspicious Comments) informational: words like 'debug' in minified framework code
+10028	FAIL	(Off-site Redirect)
+10029	FAIL	(Cookie Poisoning)
+10030	FAIL	(User Controllable Charset)
+10031	FAIL	(User Controllable HTML Element Attribute (Potential XSS))
+10032	FAIL	(Viewstate)
+10033	FAIL	(Directory Browsing)
+10034	FAIL	(Heartbleed OpenSSL Vulnerability (Indicative))
+10035	FAIL	(Strict-Transport-Security Header)
+10036	FAIL	(HTTP Server Response Header)
+10037	FAIL	(Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s))
+10038	FAIL	(Content Security Policy (CSP) Header Not Set)
+10039	FAIL	(X-Backend-Server Header Information Leak)
+10040	FAIL	(Secure Pages Include Mixed Content)
+10041	FAIL	(HTTP to HTTPS Insecure Transition in Form Post)
+10042	FAIL	(HTTPS to HTTP Insecure Transition in Form Post)
+10043	FAIL	(User Controllable JavaScript Event (XSS))
+10044	FAIL	(Big Redirect Detected (Potential Sensitive Information Leak))
+10049	INFO	(Content Cacheability) informational: cacheability report
+10050	INFO	(Retrieved from Cache) informational: cache report
+10052	FAIL	(X-ChromeLogger-Data (XCOLD) Header Information Leak)
+10054	FAIL	(Cookie without SameSite Attribute)
+10055	WARN	(CSP) accepted: script-src and style-src allow 'unsafe-inline' (Next inline bootstrap scripts in prerendered shells, React style attributes). Nonces would make every page render per request. See docs/security.md
+10056	FAIL	(X-Debug-Token Information Leak)
+10057	FAIL	(Username Hash Found)
+10061	FAIL	(X-AspNet-Version Response Header)
+10062	FAIL	(PII Disclosure)
+10063	FAIL	(Permissions Policy Header Not Set)
+10096	INFO	(Timestamp Disclosure) informational: numbers in bundles that look like timestamps
+10097	FAIL	(Hash Disclosure)
+10098	FAIL	(Cross-Domain Misconfiguration)
+10099	FAIL	(Source Code Disclosure)
+10105	FAIL	(Weak Authentication Method)
+10108	FAIL	(Reverse Tabnabbing)
+10109	INFO	(Modern Web Application) informational: the app is a modern web app
+10110	FAIL	(Dangerous JS Functions)
+10111	INFO	(Authentication Request Identified) informational: marks sign-in requests for review
+10112	INFO	(Session Management Response Identified) informational: marks session responses for review
+10113	INFO	(Verification Request Identified) informational: marks verification requests for review
+10115	FAIL	(Script Served From Malicious Domain (polyfill))
+10116	INFO	(ZAP is Out of Date) the image is pinned on purpose; upgrade it with the other pins
+10202	FAIL	(Absence of Anti-CSRF Tokens)
+2	FAIL	(Private IP Disclosure)
+20020	FAIL	(Server Side Technology Version with Known Vulnerabilities)
+3	FAIL	(Session ID in URL Rewrite)
+50001	FAIL	(Script Passive Scan Rules)
+90001	FAIL	(Insecure JSF ViewState)
+90002	FAIL	(Java Serialization Object)
+90003	FAIL	(Sub Resource Integrity Attribute Missing)
+90004	WARN	(Insufficient Site Isolation Against Spectre Vulnerability) accepted: no Cross-Origin-Embedder-Policy, it would block the Paddle checkout and ad pixels (Q4, A2) and the app needs no cross-origin isolation. COOP and CORP are asserted by e2e/security-headers.spec.ts
+90011	FAIL	(Charset Mismatch)
+90022	FAIL	(Application Error Disclosure)
+90030	FAIL	(WSDL File Detection)
+90033	FAIL	(Loosely Scoped Cookie)

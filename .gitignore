@@ -39,9 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.smoke/
 
-# CI outputs: test reports and coverage, API docs, packed build artifact
+# CI outputs: test, coverage and scan reports, API docs, packed build artifact
 /reports/
 /docs-site/
 /dist/

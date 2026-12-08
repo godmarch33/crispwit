@@ -1,0 +1,19 @@
+diff --git a/node_modules/typedoc/dist/node-utils.js b/node_modules/typedoc/dist/node-utils.js
+index 96a483d..c25f676 100644
+--- a/node_modules/typedoc/dist/node-utils.js
++++ b/node_modules/typedoc/dist/node-utils.js
+@@ -325,12 +325,8 @@ function glob(pattern, root, options = {}) {
+       if (childPath[childPath.length - 1] === "node_modules" && !shouldIncludeNodeModules) {
+         return false;
+       }
+-      return mini.set.some((row) => mini.matchOne(
+-        childPath,
+-        row,
+-        /* partial */
+-        true
+-      ));
++      // minimatch 11 removed matchOne (upstream fix: TypeStrong/typedoc#3169, issue #3150).
++      return mini.match(childPath.join("/"), /* partial */ true) !== mini.negate;
+     },
+     matchDirectories: options.includeDirectories,
+     followSymlinks: options.followSymlinks
