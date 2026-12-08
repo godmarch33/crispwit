@@ -1,10 +1,12 @@
-# CI: checks, tests, docs and the build artifact for every pull request and every push to main.
+# CI: checks, tests, security scans, docs and the build artifact for every pull request and every push to main.
 # The release workflow reuses it (workflow_call), so a release ships exactly what CI built and tested.
-# Branch protection should require the single "CI result" check. Details: docs/ci-cd.md.
+# Branch protection should require the single "CI result" check. Details: docs/ci-cd.md, docs/testing.md, docs/security.md.
 name: CI
 
 on:
   pull_request:
+    # labeled/unlabeled: the founder's "tests-approved" label re-runs the protected tests check.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
   workflow_call:
@@ -51,7 +53,7 @@ jobs:
       - run: npm run content:check
 
   unit:
-    name: Unit tests and coverage
+    name: Unit and component tests, coverage
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -130,14 +132,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  smoke:
-    name: Smoke test of the artifact
+  e2e:
+    name: E2E and pixel tests of the artifact
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       BASE_URL: http://127.0.0.1:3124
-      SHOTS_DIR: ${{ github.workspace }}/reports/smoke
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -147,44 +148,104 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: crispwit-build
-          path: dist
-      - name: Verify checksum and unpack
-        run: |
-          (cd dist && sha256sum --check ./*.sha256)
-          mkdir -p "$RUNNER_TEMP/app"
-          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/app"
-      - name: Start the packed server
-        run: |
-          (cd "$RUNNER_TEMP/app/crispwit" && PORT=3124 HOSTNAME=127.0.0.1 nohup node server.js > "$RUNNER_TEMP/server.log" 2>&1 &)
-          for _ in $(seq 1 60); do curl -sf -o /dev/null "$BASE_URL/today" && exit 0; sleep 1; done
-          cat "$RUNNER_TEMP/server.log"
-          exit 1
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: browsers
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium
-        if: ${{ steps.browsers.outputs.cache-hit != 'true' }}
-        run: npx playwright install --with-deps chromium
-      - name: Install Chromium system dependencies
-        if: ${{ steps.browsers.outputs.cache-hit == 'true' }}
-        run: npx playwright install-deps chromium
-      - name: Smoke flow, light and dark
-        run: npm run smoke
-      - name: Upload screenshots
+      - uses: ./.github/actions/serve-artifact
+      - name: E2E and pixel tests in the pinned Playwright image
+        run: bash scripts/playwright-docker.sh
+      - name: Upload reports and screenshot diffs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: smoke-screenshots
-          path: reports/smoke/
+          name: e2e-reports
+          path: reports/
           retention-days: 14
+
+  zap:
+    name: OWASP Top 10 web scan (ZAP)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/serve-artifact
+      - name: ZAP baseline scan (rules in .zap/rules.tsv)
+        run: bash scripts/zap-baseline.sh
+      - name: Scan summary
+        if: ${{ !cancelled() && hashFiles('reports/zap/zap-report.md') != '' }}
+        run: cat reports/zap/zap-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the scan report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-report
+          path: reports/zap/
+          retention-days: 14
+
+  semgrep:
+    name: OWASP Top 10 code scan (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # findings in the Security tab and on the PR diff
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep with the OWASP Top 10 ruleset
+        run: bash scripts/semgrep-owasp.sh
+      - name: Upload findings to code scanning
+        if: ${{ !cancelled() && hashFiles('reports/semgrep/owasp.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: reports/semgrep/owasp.sarif
+          category: semgrep-owasp-top-10
+
+  snyk:
+    name: Snyk (dependencies and code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # SNYK_TOKEN lives in this environment (docs/security.md). Without it the job passes with a warning.
+    environment: security-scan
+    steps:
+      - name: Check the Snyk token
+        id: token
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [[ -n "$SNYK_TOKEN" ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Snyk did not run::Add SNYK_TOKEN to the security-scan environment, see docs/security.md"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.token.outputs.present == 'true' }}
+        with:
+          persist-credentials: false
+      - uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        if: ${{ steps.token.outputs.present == 'true' }}
+        with:
+          snyk-version: 1.1309.1
+      - name: Production dependencies (high and critical fail)
+        if: ${{ steps.token.outputs.present == 'true' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --severity-threshold=high
+      - name: Code analysis (high fails)
+        if: ${{ steps.token.outputs.present == 'true' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test --severity-threshold=high
+      - name: Monitor main for newly disclosed vulnerabilities
+        if: ${{ steps.token.outputs.present == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk monitor --project-name=crispwit
 
   docs:
     name: API docs
@@ -228,10 +289,25 @@ jobs:
         with:
           fail-on-severity: high
 
+  protected-tests:
+    name: Protected tests unchanged
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the PR merge commit and its base
+      - name: Component, e2e and pixel tests are only added, or changed with the founder's approval
+        env:
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'tests-approved') }}
+        run: bash scripts/protected-tests.sh HEAD^1
+
   result:
     name: CI result
     if: ${{ always() }}
-    needs: [workflows, static, unit, build, smoke, docs, security]
+    needs: [workflows, static, unit, build, e2e, zap, semgrep, snyk, docs, security, protected-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

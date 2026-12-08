@@ -33,3 +33,8 @@ export function finished(progress: Progress, key: DateKey, state: DayState): Day
   const day = dayFor(progress, key);
   return { dayId: day.id, outcomes: outcomesFor(day, state), step: 6, doneAt: `${key}T12:00:00.000Z` };
 }
+
+/** Saves `progress` where the app reads it, for component tests in jsdom. */
+export function storeProgress(progress: Progress) {
+  localStorage.setItem("crispwit:progress:v1", JSON.stringify(progress));
+}

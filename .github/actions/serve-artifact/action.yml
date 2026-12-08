@@ -1,0 +1,24 @@
+# Starts this run's packed build on 127.0.0.1:3124, the way it runs in production (node server.js).
+# Needs a checkout (for this action) and Node on PATH; the build job uploads crispwit-build.
+name: Serve the build artifact
+description: Downloads crispwit-build, verifies its checksum and starts the standalone server on 127.0.0.1:3124.
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: crispwit-build
+        path: dist
+    - name: Verify checksum and unpack
+      shell: bash
+      run: |
+        (cd dist && sha256sum --check ./*.sha256)
+        mkdir -p "$RUNNER_TEMP/app"
+        tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/app"
+    - name: Start the packed server
+      shell: bash
+      run: |
+        (cd "$RUNNER_TEMP/app/crispwit" && PORT=3124 HOSTNAME=127.0.0.1 nohup node server.js > "$RUNNER_TEMP/server.log" 2>&1 &)
+        for _ in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3124/today && exit 0; sleep 1; done
+        cat "$RUNNER_TEMP/server.log"
+        exit 1

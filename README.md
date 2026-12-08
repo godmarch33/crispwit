@@ -13,14 +13,16 @@ Brand identity: crispwit.com · GitHub `crispwit` · npm `@crispwit/*` · @crisp
 npm install
 npm run dev            # http://localhost:3000, token preview at /design
 npm run typecheck      # route types (next typegen) + tsc
-npm test               # unit tests (npm run test:watch to watch, npm run test:coverage for coverage)
+npm test               # unit and component tests (npm run test:watch to watch, npm run test:coverage for coverage)
 npm run content:check  # validate content/days/*.json (also runs before every build)
 npm run docs           # API docs into docs-site/
 npm run build          # standalone build; npm start serves it, npm run package packs it into dist/
-npm run smoke          # Playwright smoke flow against BASE_URL (default http://localhost:3124)
+npm run e2e            # Playwright e2e against the build (starts npm start itself)
+npm run visual         # pixel tests in the pinned Playwright container (visual:update redraws baselines)
+npm run scan:code      # Semgrep OWASP Top 10; npm run scan:web runs ZAP against a running build
 ```
 
-CI, artifacts, releases and docs publishing: [docs/ci-cd.md](docs/ci-cd.md).
+CI, artifacts, releases and docs publishing: [docs/ci-cd.md](docs/ci-cd.md). Tests and the protected-tests rule: [docs/testing.md](docs/testing.md). Security checks and OWASP Top 10: [docs/security.md](docs/security.md).
 
 ## Design tokens: palette D "Petrol & Amber"
 
