@@ -29,7 +29,7 @@ title: Безопасность
 |---|---|---|
 | **A01 Broken Access Control** | Аккаунтов и серверных данных пока нет; Semgrep и CodeQL ищут открытые редиректы и SSRF | D1: тесты RLS в Supabase («пользователь видит только свои строки»); D4: e2e «без подписки экраны Plus закрыты» |
 | **A02 Security Misconfiguration** | Заголовки в `next.config.ts` (ниже), без `X-Powered-By`; e2e-тест заголовков; ZAP проверяет каждый ответ | L2: проверить, что Vercel отдаёт те же заголовки и HTTPS-редиректы |
-| **A03 Software Supply Chain Failures** | Snyk, `npm audit`, dependency review, `npm ci` по lock-файлу; actions и Docker-образы закреплены по SHA; Dependabot с карантином 7 дней (`cooldown`); аттестация сборки | — |
+| **A03 Software Supply Chain Failures** | Snyk, `npm audit`, dependency review, `npm ci` по lock-файлу; actions и Docker-образы закреплены по SHA; Dependabot с карантином 7 дней (`cooldown`); аттестация сборки; уязвимый minimatch 10.x в typedoc заменён на 11.x (`overrides` и патч, ниже) | снять заплатку typedoc после его релиза с minimatch 11 |
 | **A04 Cryptographic Failures** | HSTS на 2 года; секретов в коде нет (secret scanning и push protection в GitHub) | D2: куки сессии `Secure`, `HttpOnly`, `SameSite` — ZAP проверяет их правилами 10010, 10011, 10054 |
 | **A05 Injection** | CSP; React экранирует вывод; `calc` в контенте считается без `eval`; Semgrep и CodeQL ищут XSS и инъекции | D1–Q4: параметризованные запросы Supabase, проверка входа server actions и вебхука на границе |
 | **A06 Insecure Design** | Принципы fail fast на границах и тесты поведения (`CLAUDE.md`) | Q4: проверка подписи вебхука Paddle и идемпотентность — с тестами |
@@ -76,6 +76,10 @@ title: Безопасность
 4. Перезапустить CI. После первого прогона на `main` проект появится в Snyk (`snyk monitor`), и Snyk будет присылать письма о новых уязвимостях.
 
 Окружение `security-scan` без обязательного одобрения: токен только читает. В PR от Dependabot секреты окружений недоступны, там Snyk пропускается, а `npm audit` и dependency review работают.
+
+## Временные заплатки зависимостей
+
+- **minimatch в typedoc** (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, обе moderate). typedoc 0.28.20 требует minimatch 10.x, исправления есть только в 11.x. `overrides.typedoc.minimatch: ^11.0.8` ставит 11.x, а `patches/typedoc+0.28.20.patch` (применяется `postinstall`) заменяет убранный в minimatch 11 `matchOne` тем же кодом, что в upstream-PR TypeStrong/typedoc#3169. Документация собирается побайтно так же, как до замены. Снять оба, когда typedoc выпустит поддержку minimatch 11 (issue TypeStrong/typedoc#3150).
 
 ## Обновление сканеров
 

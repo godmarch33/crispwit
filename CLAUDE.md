@@ -70,6 +70,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - Тесты идут в часовом поясе `America/New_York` (переход на летнее время), его задаёт `vitest.config.mts`.
   - Не завязывай тесты на конкретный контент дней: бери фикстуры или `DAYS` по индексу.
   - Vitest 5 требует Node 24.15+, а локально Node 22. `overrides.vite: ^7` в `package.json` обходит падение npm на цепочке peer-зависимостей vite 8 → devtools → vitest 5. Снять при переходе на Node 24 и Vitest 5.
+  - `overrides.typedoc.minimatch: ^11.0.8` и патч `patches/typedoc+0.28.20.patch` (применяет `postinstall` через `patch-package`) закрывают уязвимости minimatch 10.x в typedoc: minimatch 11 убрал `matchOne`, патч повторяет upstream-фикс TypeStrong/typedoc#3169. Снять оба, когда typedoc выпустит версию с minimatch 11 (issue #3150); при обновлении typedoc `patch-package` упадёт на несовпадении версии — это сигнал.
 
 ## Чистый код
 
