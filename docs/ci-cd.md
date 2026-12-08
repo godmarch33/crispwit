@@ -88,7 +88,7 @@ docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после 
 
 1. **Ruleset для `main`** (Settings → Rules → Rulesets): только через pull request, обязательная проверка **CI result**, ветка актуальна перед слиянием, без force push и удаления.
 2. **Pages** — см. «Документация».
-3. **Code security** (Settings → Code security): включить Dependabot alerts и security updates, secret scanning и push protection.
+3. **Code security** (Settings → Code security): Dependency graph и Dependabot alerts включены 2026-12-09 (без них dependency review в CI получает 403); secret scanning и push protection уже включены. Остаётся по желанию включить Dependabot security updates.
 
 ## Что дальше
 
