@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бизнес-план Crispwit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a founder's operating plan: verdict first, honest numbers, every section ends in a decision.
+   IDEA: the Business Model Canvas as the cover sheet, the 12 chapters behind it like tabs of a binder.
+   PICTURE: the nine-block canvas in brand colours; later the cumulative-cash chart for three scenarios.
+   COLOUR and TYPE: Crispwit palette D: petrol #0B5F63 ground, amber only for "win" figures; Manrope.
+   LAYOUT: petrol cover with verdict + canvas, sticky chapter row, numbered chapters, next-steps band. */
+:root{color-scheme:light dark;--bg:light-dark(#F6F9F9,#0C1416);--card:light-dark(#fff,#132023);--soft:light-dark(#EBF2F2,#1A2B2F);--ink:light-dark(#0E1B1D,#E8F1F1);--mute:light-dark(#4A5B5E,#9FB3B5);--line:light-dark(#D3DFE0,#283C40);--pet:light-dark(#0B5F63,#5FD0D6);--amb:light-dark(#C47200,#F2A93B);--ambs:light-dark(#FCEBD2,#3B2A10);--hint:light-dark(#2D6CB0,#6DA6E6);--miss:light-dark(#857B72,#938B83);--bad:light-dark(#982068,#C84098)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{text-wrap:balance;line-height:1.1}h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;margin:0 0 14px;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin:0 0 14px}h3{font-size:18px;margin:22px 0 8px}
+p{max-width:72ch;margin:8px 0}.note{font-size:14px;color:var(--mute)}
+.cover{background:#0B5F63;color:#E8F6F6}.cover .lede{font-size:18px;color:#CDE6E6;max-width:68ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0 30px}
+.kpis div{border-top:2px solid rgba(255,255,255,.35);padding-top:10px}.kpis b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:#fff;white-space:nowrap}.kpis b.w{color:#F2A93B}.kpis span{font-size:14px;color:#CDE6E6}
+.canvas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:auto auto auto;gap:6px;background:rgba(0,0,0,.18);padding:6px;border-radius:16px}
+.blk{background:#F6F9F9;color:#0E1B1D;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.blk h4{margin:0 0 6px;font-size:13px;font-weight:800;color:#0B5F63}.blk ul{margin:0;padding-left:16px}.blk li{margin:2px 0}
+.blk.vp{background:#FCEBD2}.blk.vp h4{color:#8A4F00}
+.kp{grid-column:1/3;grid-row:1/3}.ka{grid-column:3/5;grid-row:1}.kr{grid-column:3/5;grid-row:2}.vp{grid-column:5/7;grid-row:1/3}.cr{grid-column:7/9;grid-row:1}.ch{grid-column:7/9;grid-row:2}.cs{grid-column:9/11;grid-row:1/3}.co{grid-column:1/6;grid-row:3}.rs{grid-column:6/11;grid-row:3}
+nav.scroll{display:flex;gap:16px;white-space:nowrap;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{color:var(--pet);text-decoration:none;font-weight:700}a{color:var(--pet)}a:focus-visible{outline:2px solid var(--amb);outline-offset:3px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:3}}
+.ch2{border-top:1px solid var(--line)}.num{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.card h3{margin-top:0}
+.card ul,.list{margin:0;padding-left:18px}.card li,.list li{margin:4px 0}
+.verdict{background:var(--ambs);border-radius:14px;padding:16px 18px;margin:14px 0;max-width:900px}
+.verdict b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:700;background:var(--soft)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}tr.tot td{font-weight:800}
+.fig{position:relative;min-height:340px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:10px}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.heat td.r{font-weight:700}.h0{background:light-dark(#DDEFEF,#123B3E)}.h1{background:light-dark(#FCEBD2,#3B2A10)}.h2{background:light-dark(#EEEBE8,#262422);color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}.t-go{background:light-dark(#DDEFEF,#123B3E);color:var(--pet)}.t-it{background:var(--ambs);color:var(--amb)}.t-st{background:light-dark(#F7E3EE,#34162A);color:var(--bad)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:900px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--pet);color:var(--bg);font-weight:800}
+.steps small{display:block;color:var(--mute);font-size:14px}
+.alt{background:var(--soft)}
+@media(max-width:980px){.canvas{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}.canvas .blk{grid-column:auto;grid-row:auto}.canvas .vp,.canvas .co,.canvas .rs{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.canvas{grid-template-columns:minmax(0,1fr)}}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band cover"><div class="wrap">
+  <h1>Crispwit можно запускать, но масштабировать только при цене клиента до $30</h1>
+  <p class="lede">Ежедневная 5-минутная задача на мышление для взрослых в США, подписка $9,99 в месяц или $39,99 в год. Проверка идеи стоит около $10 тыс. и ограничивает убыток. Дальше всё решает одна цифра: сколько стоит привлечь платящего.</p>
+  <div class="kpis">
+    <div><b>≈ $22 тыс.</b><span>максимальный убыток, если остановиться после 3 месяцев</span></div>
+    <div><b>$66 тыс.</b><span>пиковая потребность в деньгах в базовом сценарии</span></div>
+    <div><b class="w">16-й месяц</b><span>операционная безубыточность в базе; окупаемость около 3 лет</span></div>
+    <div><b class="w">9-й месяц</b><span>окупаемость в оптимистичном сценарии, при цене клиента $20–25</span></div>
+  </div>
+  <div class="canvas" aria-label="Бизнес-модель Crispwit">
+    <div class="blk kp"><h4>Ключевые партнёры</h4><ul><li>Paddle: оплата, налоги штатов США (merchant of record)</li><li>Meta и TikTok: платный трафик</li><li>Редактор-носитель английского</li><li>UGC-авторы роликов</li><li>Vercel, Supabase, PostHog, Resend</li><li>Позже: рассылки о финансах и продуктивности, работодатели</li></ul></div>
+    <div class="blk ka"><h4>Ключевые действия</h4><ul><li>Выпуск задач: 7 в неделю плюс запас</li><li>Производство 15+ креативов в неделю</li><li>Подбор сложности (85% решают сами)</li><li>Анализ когорт и воронки</li></ul></div>
+    <div class="blk kr"><h4>Ключевые ресурсы</h4><ul><li>Банк проверенных задач</li><li>Бренд Crispwit и домены</li><li>Web2app-воронка с квизом</li><li>Данные о сложности задач</li></ul></div>
+    <div class="blk vp"><h4>Ценностное предложение</h4><ul><li>5 минут в день, чтобы думать острее в эпоху AI</li><li>Победа настоящая: задачу решаешь сам, ответ однозначен</li><li>Темы из жизни: вероятности, деньги, данные, «найди ошибку AI»</li><li>Цель «5 из 7» вместо стыдящих серий</li><li>Честная подписка: отмена в один клик, возврат денег за 30 дней</li></ul></div>
+    <div class="blk cr"><h4>Отношения с клиентами</h4><ul><li>Самообслуживание и ежедневный ритуал</li><li>Напоминание в выбранное время</li><li>Итоги недели и рост навыка</li><li>Поддержка: ответ за 24 часа</li></ul></div>
+    <div class="blk ch"><h4>Каналы</h4><ul><li>Ролики с задачей в Reels и TikTok → квиз → оплата на сайте</li><li>Карточка результата 🟧🟦⬛⭐⬜</li><li>Органика: 2 ролика в день</li><li>Позже: App Store, рассылки</li></ul></div>
+    <div class="blk cs"><h4>Сегменты клиентов</h4><ul><li><b>Основной:</b> США, 25–44 года, офисные специалисты с высшим образованием</li><li>Играют в Wordle или Connections, учатся в Duolingo</li><li>Пользуются AI и боятся «отупеть»</li><li>Позже: семьи, команды компаний</li></ul></div>
+    <div class="blk co"><h4>Структура затрат</h4>Реклама: 55–70% расходов · разработка по договору $3–4 тыс. в месяц · контент и редактура $0,6–0,8 тыс. · креативы $0,5–1 тыс. · сервисы $0,15–0,7 тыс. · Paddle 5% + $0,50 с платежа · разовые: компания, юрист, товарный знак ≈ $3,5 тыс.</div>
+    <div class="blk rs"><h4>Потоки выручки</h4>Задача дня бесплатна навсегда · <b>Plus</b> $9,99 в месяц или $39,99 за первый год (основатели), затем $59,99 · позже <b>Pro</b> $19,99 (сезон «AI at Work»), семейный тариф, тариф для команд · с одного платящего за 12 месяцев остаётся ≈ $37</div>
+  </div>
+  <p class="note" style="color:#A9D3D4;margin-top:14px">Финмодель: 24 месяца, 3 сценария, все цифры после комиссии Paddle и 8% возвратов. Зарплата основателя не учтена. Декабрь 2026.</p>
+</div></header>
+
+<nav class="scroll" aria-label="Разделы">
+  <a href="#s1">1 Резюме</a><a href="#s2">2 Продукт</a><a href="#s3">3 Аудитория</a><a href="#s4">4 Рынок</a><a href="#s5">5 Модель</a><a href="#s6">6 Маркетинг</a><a href="#s7">7 Операции</a><a href="#s8">8 Команда</a><a href="#s9">9 Инвестиции</a><a href="#s10">10 Прогноз</a><a href="#s11">11 Окупаемость</a><a href="#s12">12 Риски</a><a href="#next">Что делать дальше</a>
+</nav>
+
+<section class="band" id="s1"><div class="wrap">
+  <span class="num">Раздел 1</span><h2>Резюме проекта</h2>
+  <p><b>Crispwit</b> — мобильное веб-приложение с ежедневной задачей на 5 минут: вероятности, деньги в цифрах, данные и графики, поиск ошибок AI, когнитивные искажения. Человек решает задачу сам, получает честную победу и держит недельную цель «5 из 7». Задача дня бесплатна, полный доступ по подписке.</p>
+  <p><b>Почему сейчас.</b> Ежедневный ритуал головоломки уже массовый: в NYT Games за 2025 год решили 11,2 млрд задач. Страх «brain rot» стал словом года Oxford 2024. Половина работников США пользуется AI на работе (Gallup, 2026). Продукта, который превращает эту тревогу в ежедневную практику с проверяемым результатом, на рынке нет.</p>
+  <div class="verdict"><b>Главный вывод модели.</b> При цене привлечения платящего $30 и годовом тарифе $39,99 бизнес выходит в операционный плюс только на 16-й месяц и требует около $66 тыс. Если снизить цену клиента до $25 и поднять годовой тариф до $49,99–59,99 после периода для основателей, нужно $21–29 тыс., а окупаемость наступает за 14–18 месяцев. Поэтому первая цель — не рост, а дешёвый клиент: органика, шеринг и сильные креативы.</div>
+  <div class="three">
+    <div class="card"><h3>Цель на 14 дней</h3>Проверить спрос: 12–45 покупок на $2 тыс. рекламы, возвращение на следующий день ≥ 40%.</div>
+    <div class="card"><h3>Цель на 6 месяцев</h3>~900 активных подписчиков (база), цена клиента ≤ $30, приложение iOS в App Store.</div>
+    <div class="card"><h3>Цель на 24 месяца</h3>~3 900 подписчиков и ≈ $18 тыс. MRR в базе; ~13 000 и ≈ $59 тыс. MRR в оптимистичном сценарии.</div>
+  </div>
+</div></section>
+
+<section class="band alt ch2" id="s2"><div class="wrap">
+  <span class="num">Раздел 2</span><h2>Продукт: одна задача в день, которую решаешь сам</h2>
+  <div class="two">
+    <div class="card"><h3>Что входит в MVP</h3><ul>
+      <li>Квиз-онбординг на 10–12 экранов → «профиль мышления» → план → пейвол</li>
+      <li>Задача дня: идея на 60 секунд, 3 задачи, 1 «звёздная»</li>
+      <li>Подсказки ступенями и разбор решения</li>
+      <li>Цель «5 из 7», карточка результата без спойлеров</li>
+      <li>Письмо-напоминание, вход по ссылке на email</li>
+      <li>Оплата через Paddle, аналитика PostHog, пиксели Meta и TikTok</li>
+      <li>21 задача на старт, все вычитаны носителем языка</li>
+    </ul></div>
+    <div class="card"><h3>Дорожная карта после «Go»</h3><ul>
+      <li><b>Месяцы 2–3:</b> 250+ задач на 8 недель, адаптивная сложность, интервальные повторения</li>
+      <li><b>Месяцы 3–4:</b> приложение iOS на Expo, push-напоминания</li>
+      <li><b>Месяцы 4–6:</b> лиги и дуэли с друзьями, замер роста раз в месяц</li>
+      <li><b>Месяц 6:</b> премиум-сезон «AI at Work» и тариф Pro</li>
+      <li><b>Год 2:</b> Android, семейный тариф, тариф для команд, сезоны «Деньги» и «Решения»</li>
+    </ul></div>
+  </div>
+  <p class="note">Стек: Next.js на Vercel, Supabase, Paddle, PostHog, Resend. Проект и палитра D уже в репозитории godmarch33/crispwit.</p>
+</div></section>
+
+<section class="band ch2" id="s3"><div class="wrap">
+  <span class="num">Раздел 3</span><h2>Аудитория: взрослые, которые боятся «отупеть» рядом с AI</h2>
+  <div class="two">
+    <div class="card"><h3>Портрет</h3><ul>
+      <li>США, 25–44 года, высшее образование, офисная работа</li>
+      <li>Каждый день играют в Wordle, Connections или судоку</li>
+      <li>Пользовались Duolingo, Headway или Brilliant и бросили</li>
+      <li>Пользуются ChatGPT на работе и замечают, что думают меньше</li>
+      <li>Платят за подписки на себя: спорт, медитации, новости</li>
+    </ul></div>
+    <div class="card"><h3>Потребность и «работа» продукта</h3>
+      <p><b>«За 5 минут в день почувствовать, что я стал острее, и доказать это себе».</b></p>
+      <ul><li><b>Боль:</b> лента съедает внимание, AI думает за тебя, курсы бросаешь через неделю</li>
+      <li><b>Почему уходят от конкурентов:</b> скучно, однообразно, дорого, трудно отменить подписку</li>
+      <li><b>Что получают:</b> ежедневная честная победа, рост в цифрах, повод поделиться</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt ch2" id="s4"><div class="wrap">
+  <span class="num">Раздел 4</span><h2>Рынок огромный, но удерживать людей в нём трудно</h2>
+  <p>Спрос доказан лидерами: Duolingo прогнозирует $1,22 млрд выручки за 2026 год, у Speak около $100 млн ARR, Headway Inc заявляет 150 млн+ пользователей. Но до 30-го дня в образовательных приложениях доживают лишь 2–8% пользователей, а средний LTV за 12 месяцев — $45,10 (Adapty). Свободное место — <b>активная практика с проверяемым результатом для взрослых вне языков</b>.</p>
+  <table class="stack"><thead><tr><th>Конкурент</th><th>Сильная сторона</th><th>Слабое место</th><th>Наше отличие</th></tr></thead><tbody>
+    <tr><td><b>Brilliant</b></td><td>Глубокие интерактивные задачи</td><td>$24,99 в месяц, аудитория любителей STEM</td><td>В 2,5 раза дешевле, задачи из жизни, 5 минут</td></tr>
+    <tr><td><b>Headway, Impulse</b></td><td>Массовый спрос «стать умнее», сильный web2app</td><td>Пассивное чтение, иллюзия знаний</td><td>Решаешь сам, результат проверяем</td></tr>
+    <tr><td><b>Elevate, Lumosity</b></td><td>Известный бренд «тренировки мозга»</td><td>Абстрактные игры, жалобы на отмену подписки</td><td>Реальные задачи про деньги и AI, отмена в один клик</td></tr>
+    <tr><td><b>NYT Games</b></td><td>Огромная привычка к ежедневной головоломке</td><td>Развлечение без роста навыка</td><td>Тот же ритуал, но с навыком и прогрессом</td></tr>
+    <tr><td><b>ChatGPT, Gemini</b></td><td>Объясняют что угодно бесплатно</td><td>Нет плана, привычки и видимого роста</td><td>Система: ритуал, цель недели, замер роста</td></tr>
+  </tbody></table>
+  <p class="note">Данные Duolingo — из отчётности. Цифры частных компаний — оценки третьих сторон. Подробнее в ресерче ниши.</p>
+</div></section>
+
+<section class="band ch2" id="s5"><div class="wrap">
+  <span class="num">Раздел 5</span><h2>Модель: бесплатная задача дня, платный полный путь</h2>
+  <div class="two">
+    <table class="stack"><thead><tr><th>Тариф</th><th class="r">Цена</th><th class="r">Нам остаётся</th></tr></thead><tbody>
+      <tr><td>Задача дня</td><td class="r">$0</td><td class="r">—</td></tr>
+      <tr><td>Plus, месяц</td><td class="r">$9,99</td><td class="r">$8,99</td></tr>
+      <tr><td>Plus, год (основатели)</td><td class="r">$39,99</td><td class="r">$37,49</td></tr>
+      <tr><td>Plus, год (обычный)</td><td class="r">$59,99</td><td class="r">$56,49</td></tr>
+      <tr><td>Pro (с 6-го месяца)</td><td class="r">$19,99</td><td class="r">$18,49</td></tr>
+    </tbody></table>
+    <div class="card"><h3>Юнит-экономика, база</h3><ul>
+      <li>60% выбирают годовой тариф, 40% — месячный</li>
+      <li>Месячные: 60% платят второй месяц, 36% — пятый</li>
+      <li>Годовые продлевают 30% (по рынку 28%)</li>
+      <li><b>С платящего за 12 месяцев ≈ $37</b>, за 24 месяца ≈ $53</li>
+      <li>Цена клиента должна быть <b>≤ $30</b>, комфортно ≤ $25</li>
+    </ul><p class="note">В 14-дневном плане порог «Go» стоял на $40. Модель показывает, что при $40 бизнес не окупается за 3 года: порог для масштабирования нужно снизить до $30.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt ch2" id="s6"><div class="wrap">
+  <span class="num">Раздел 6</span><h2>Маркетинг: задача в ролике ведёт к квизу и оплате на сайте</h2>
+  <div class="three">
+    <div class="card"><h3>Позиционирование</h3><p><b>Five minutes. One sharp win.</b> Четыре рекламных угла: «brain rot», «найди ошибку ChatGPT», «это решают только 14%», «думай яснее на работе и с деньгами».</p></div>
+    <div class="card"><h3>Платные каналы</h3><p>Meta и TikTok, широкий таргетинг на США 25–44. Бюджет: $3 тыс. в 1-й месяц, рост до $8 тыс. к 6-му (база) или до $15 тыс. (оптимистичный) только при цене клиента ≤ $30.</p></div>
+    <div class="card"><h3>Бесплатные каналы</h3><p>2 ролика в день в TikTok, Reels и Shorts. Карточка результата для шеринга. Сообщества по их правилам. Позже — спонсорство рассылок и дуэли с друзьями.</p></div>
+  </div>
+  <h3>Целевая воронка</h3>
+  <table class="stack"><thead><tr><th>Шаг</th><th class="r">Цель</th><th>Чем управляем</th></tr></thead><tbody>
+    <tr><td>Клик по рекламе</td><td class="r">CTR ≥ 1,2%</td><td>Крючок в первые 2 секунды, 15+ новых креативов в неделю</td></tr>
+    <tr><td>Квиз пройден</td><td class="r">≥ 60%</td><td>Длина квиза, две пробные задачи</td></tr>
+    <tr><td>Покупка после квиза</td><td class="r">≥ 4%</td><td>Пейвол, цена, гарантия возврата</td></tr>
+    <tr><td>Органика и шеринг</td><td class="r">10% → 30% новых</td><td>Карточка результата, дуэли, ролики</td></tr>
+    <tr><td><b>Цена платящего</b></td><td class="r"><b>≤ $30</b></td><td>Всё вышеперечисленное</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band ch2" id="s7"><div class="wrap">
+  <span class="num">Раздел 7</span><h2>Операции: еженедельный конвейер задач и креативов</h2>
+  <div class="two">
+    <div class="card"><h3>Контент</h3><ul>
+      <li>AI пишет черновики, основатель проверяет ответ, редактор из США вычитывает язык</li>
+      <li>Запас ≥ 30 готовых задач, выпуск 7 в неделю, позже 25+</li>
+      <li>Кнопка «нашёл ошибку» в каждой задаче, исправление за 24 часа</li>
+      <li>Данные о решаемости: цель 80–85% решений без полной подсказки</li>
+    </ul></div>
+    <div class="card"><h3>Ритм управления</h3><ul>
+      <li><b>Ежедневно:</b> расходы и цена клиента по креативам, выключение худших</li>
+      <li><b>Еженедельно:</b> когорты (1, 7, 30 дней), возвраты, план креативов</li>
+      <li><b>Ежемесячно:</b> сверка с финмоделью, решение о бюджете</li>
+      <li><b>Поддержка:</b> support@crispwit.com, ответ за 24 часа, возврат без вопросов</li>
+      <li><b>Юридическое:</b> условия автопродления рядом с кнопкой, отмена в один клик (закон Калифорнии)</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band alt ch2" id="s8"><div class="wrap">
+  <span class="num">Раздел 8</span><h2>Команда: основатель плюс подрядчики, найм только после «Go»</h2>
+  <table class="stack"><thead><tr><th>Роль</th><th>Кто</th><th>Когда</th><th class="r">Стоимость в месяц</th></tr></thead><tbody>
+    <tr><td>CEO: продукт, контент, маркетинг</td><td>Основатель</td><td>С первого дня</td><td class="r">$0 в модели</td></tr>
+    <tr><td>Разработка</td><td>Подрядчик, частичная занятость</td><td>С первого дня</td><td class="r">$3–4 тыс.</td></tr>
+    <tr><td>Редактор-носитель английского</td><td>Фрилансер</td><td>С первого дня</td><td class="r">$0,6–0,8 тыс.</td></tr>
+    <tr><td>Креативы и UGC</td><td>Фрилансеры</td><td>С первого дня</td><td class="r">$0,5–1 тыс.</td></tr>
+    <tr><td>Growth-маркетолог</td><td>Найм или подрядчик</td><td>После 6-го месяца, если цена клиента ≤ $30</td><td class="r">вне модели</td></tr>
+    <tr><td>Автор контента</td><td>Найм</td><td>Год 2</td><td class="r">вне модели</td></tr>
+  </tbody></table>
+  <p class="note">Юрлицо: американская LLC (например, через Stripe Atlas или Doola, ≈ $500). Paddle как продавец сам считает и платит налог с продаж в штатах. Налоговую схему для основателя-нерезидента стоит согласовать с бухгалтером.</p>
+</div></section>
+
+<section class="band ch2" id="s9"><div class="wrap">
+  <span class="num">Раздел 9</span><h2>Стартовые инвестиции: деньги выдаются по этапам</h2>
+  <div class="two">
+    <table class="stack"><thead><tr><th>Разовые расходы</th><th class="r">Сумма</th></tr></thead><tbody>
+      <tr><td>Регистрация LLC</td><td class="r">$500</td></tr>
+      <tr><td>Юрист: условия подписки и проверка имени</td><td class="r">$1 500</td></tr>
+      <tr><td>Товарный знак USPTO, классы 9 и 41</td><td class="r">$700</td></tr>
+      <tr><td>Домены crispwit.com, .app, getcrispwit.com</td><td class="r">$60</td></tr>
+      <tr><td>Apple Developer</td><td class="r">$99</td></tr>
+      <tr><td>Первые UGC-ролики</td><td class="r">$600</td></tr>
+      <tr class="tot"><td>Итого</td><td class="r">≈ $3 460</td></tr>
+    </tbody></table>
+    <table class="stack"><thead><tr><th>Этап</th><th>Условие</th><th class="r">Нужно денег</th></tr></thead><tbody>
+      <tr><td><b>1. Проверка</b> (месяц 1)</td><td>Сразу</td><td class="r">≈ $10 тыс.</td></tr>
+      <tr><td><b>2. Итерация</b> (месяцы 2–3)</td><td>Метрики 14-го дня не в красной зоне</td><td class="r">+ $12 тыс.</td></tr>
+      <tr><td><b>3. Рост</b> (месяцы 4–15)</td><td>Цена клиента ≤ $30</td><td class="r">+ $0–44 тыс.</td></tr>
+      <tr class="tot"><td>Всего до плюса</td><td>Оптимист. / база</td><td class="r">$20 / $66 тыс.</td></tr>
+    </tbody></table>
+  </div>
+  <p class="note">Если основатель сам пишет код с AI-ассистентом, этап 1 стоит около $5–6 тыс. Зарплата основателя в модели не учтена.</p>
+</div></section>
+
+<section class="band alt ch2" id="s10"><div class="wrap">
+  <span class="num">Раздел 10</span><h2>Прогноз: в базе выручка растёт вдвое во второй год</h2>
+  <table class="stack"><thead><tr><th>Показатель</th><th class="r">Пессимист., год 1</th><th class="r">База, год 1</th><th class="r">База, год 2</th><th class="r">Оптимист., год 1</th><th class="r">Оптимист., год 2</th></tr></thead><tbody>
+    <tr><td>Новые платящие</td><td class="r">197</td><td class="r">3 090</td><td class="r">4 164</td><td class="r">8 466</td><td class="r">13 056</td></tr>
+    <tr><td>Выручка (после Paddle и возвратов)</td><td class="r">$6,8 тыс.</td><td class="r">$94 тыс.</td><td class="r">$193 тыс.</td><td class="r">$262 тыс.</td><td class="r">$634 тыс.</td></tr>
+    <tr><td>Реклама</td><td class="r">$9 тыс.</td><td class="r">$81 тыс.</td><td class="r">$96 тыс.</td><td class="r">$133 тыс.</td><td class="r">$180 тыс.</td></tr>
+    <tr><td>Все расходы</td><td class="r">$23,7 тыс.</td><td class="r">$153 тыс.</td><td class="r">$178 тыс.</td><td class="r">$205 тыс.</td><td class="r">$262 тыс.</td></tr>
+    <tr><td>Подписчики на конец года</td><td class="r">118</td><td class="r">2 399</td><td class="r">3 866</td><td class="r">6 985</td><td class="r">13 056</td></tr>
+    <tr><td>MRR на конец года</td><td class="r">$0,5 тыс.</td><td class="r">$11,6 тыс.</td><td class="r">$18,3 тыс.</td><td class="r">$33 тыс.</td><td class="r">$59 тыс.</td></tr>
+  </tbody></table>
+  <h3>Допущения сценариев</h3>
+  <table class="stack"><thead><tr><th>Допущение</th><th>Пессимистичный</th><th>Базовый</th><th>Оптимистичный</th></tr></thead><tbody>
+    <tr><td>Цена платящего с рекламы</td><td>$70 → $55</td><td>$60 → $30</td><td>$45 → $20</td></tr>
+    <tr><td>Доля органики</td><td>5%</td><td>10% → 30%</td><td>15% → 45%</td></tr>
+    <tr><td>Реклама в месяц</td><td>$3 тыс., стоп после 3-го месяца</td><td>$3 → 8 тыс.</td><td>$3 → 15 тыс.</td></tr>
+    <tr><td>Годовой тариф / продление</td><td>50% / 20%</td><td>60% / 30%</td><td>65% / 40%</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band ch2" id="s11"><div class="wrap">
+  <span class="num">Раздел 11</span><h2>Безубыточность: база выходит в плюс на 16-й месяц, оптимистичный на 6-й</h2>
+  <p>Накопленный денежный поток с учётом разовых расходов. Ниже нуля — сколько денег вложено и ещё не вернулось.</p>
+  <div class="fig" id="cash"><svg role="img" aria-label="Накопленный денежный поток по сценариям за 24 месяца"></svg></div>
+  <div class="legend"><span><i style="background:var(--amb)"></i>Оптимистичный: окупаемость на 9-й месяц</span><span><i style="background:var(--pet)"></i>Базовый: пик −$66 тыс. на 15-м, окупаемость ≈ 36-й месяц</span><span><i style="background:var(--miss)"></i>Пессимистичный: стоп, убыток ≈ $20–22 тыс.</span></div>
+  <h3>Что сильнее всего двигает окупаемость</h3>
+  <p>Месяц полной окупаемости в зависимости от цены платящего (после 3-го месяца) и цены годового тарифа. Расчёт на 36 месяцев, остальные допущения базовые.</p>
+  <div class="scroll"><table class="heat"><thead><tr><th>Цена платящего</th><th class="r">Год $39,99</th><th class="r">Год $49,99</th><th class="r">Год $59,99</th></tr></thead><tbody id="heat"></tbody></table></div>
+  <p class="note">В скобках — пиковая потребность в деньгах. «Нет» — не окупается за 36 месяцев.</p>
+</div></section>
+
+<section class="band alt ch2" id="s12"><div class="wrap">
+  <span class="num">Раздел 12</span><h2>Риски и сценарии: каждое решение привязано к метрике</h2>
+  <table class="stack"><thead><tr><th>Сценарий</th><th>Признаки на 14-й день и 3-й месяц</th><th>Что делаем</th></tr></thead><tbody>
+    <tr><td><span class="tag t-go">Go</span></td><td>Цена платящего ≤ $30, покупка после квиза ≥ 4%, возвращение на следующий день ≥ 40%, возвраты &lt; 10%</td><td>Наращиваем рекламу на 20–30% в месяц, приложение iOS, найм growth-маркетолога</td></tr>
+    <tr><td><span class="tag t-it">Iterate</span></td><td>Цена платящего $30–60, часть метрик в жёлтой зоне</td><td>Ещё 2 недели: меняем один из трёх рычагов — угол рекламы, первую сессию или цену. Бюджет не растёт</td></tr>
+    <tr><td><span class="tag t-st">Stop</span></td><td>Цена платящего &gt; $60 и удержание в красной зоне после двух итераций</td><td>Останавливаем рекламу. На той же инфраструктуре за 1–2 недели проверяем концепцию «AI-навыки для работы»</td></tr>
+  </tbody></table>
+  <h3>Главные риски</h3>
+  <table class="stack"><thead><tr><th>Риск</th><th>Вероятность</th><th>Влияние</th><th>Как снижаем</th></tr></thead><tbody>
+    <tr><td>Цена клиента выше $30</td><td>Высокая</td><td>Критичное</td><td>Органика и шеринг, 15+ креативов в неделю, годовой тариф $49,99–59,99 после периода для основателей</td></tr>
+    <tr><td>Отток после первого месяца</td><td>Высокая</td><td>Высокое</td><td>Цель «5 из 7», подбор сложности, замер роста, лиги с друзьями</td></tr>
+    <tr><td>Paddle или рекламные аккаунты задерживают запуск</td><td>Средняя</td><td>Среднее</td><td>Заявки в 1-й день, страницы Terms, Privacy и Refund сразу, два рекламных канала</td></tr>
+    <tr><td>Ошибка в задаче подрывает доверие</td><td>Средняя</td><td>Высокое</td><td>Двойная проверка ответа, редактор-носитель, кнопка «нашёл ошибку»</td></tr>
+    <tr><td>Конфликт имени или товарного знака</td><td>Низкая</td><td>Высокое</td><td>Поиск юристом и заявка USPTO до трат на рекламу</td></tr>
+    <tr><td>Требования к автопродлению в США</td><td>Средняя</td><td>Среднее</td><td>Условия рядом с кнопкой, отдельное согласие, отмена в один клик, напоминание до продления</td></tr>
+    <tr><td>Конкурент копирует формат</td><td>Средняя</td><td>Среднее</td><td>Бренд, банк проверенных задач, данные о сложности, сообщество</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band ch2" id="next"><div class="wrap">
+  <h2>Что делать дальше: 30 дней до решения «Go»</h2>
+  <ol class="steps">
+    <li><div><b>Эта неделя: имя и юрлицо.</b> Купить crispwit.com, crispwit.app и getcrispwit.com. Занять @crispwit в соцсетях. Открыть LLC, подать заявку в Paddle.<small>≈ $560 · основатель</small></div></li>
+    <li><div><b>Эта неделя: товарный знак.</b> Поиск юристом, заявка USPTO на CRISPWIT в классах 9 и 41.<small>≈ $2 200 · основатель + юрист</small></div></li>
+    <li><div><b>Неделя 1–2: MVP.</b> Экраны задачи дня, победы и «5 из 7», квиз, пейвол, Paddle, PostHog. 21 задача с вычиткой.<small>Репозиторий godmarch33/crispwit · разработка</small></div></li>
+    <li><div><b>Неделя 2: креативы.</b> 20+ роликов и баннеров на 4 угла, аккаунты в TikTok, Instagram и YouTube.<small>≈ $600 · основатель + UGC</small></div></li>
+    <li><div><b>Недели 3–4: тест на $2–3 тыс.</b> Реклама в Meta и TikTok, интервью с купившими, скоркарта на 14-й день с порогом цены клиента $30.<small>Решение Go / Iterate / Stop</small></div></li>
+    <li><div><b>После теста: обновить эту модель</b> фактическими ценой клиента, конверсией и удержанием. Решить, сколько денег выделять на этап роста.<small>Месяц 2</small></div></li>
+  </ol>
+</div></section>
+
+<footer class="band alt"><div class="wrap note">Модель построена на допущениях из ресерча ниши и бенчмарков RevenueCat и Adapty. Это не финансовый и не юридический совет. Связанные материалы: <a href="https://claude.ai/artifact/2zcj4NjWF4Kz1EoSVHHk3Y">ресерч ниши</a> · <a href="https://claude.ai/artifact/Re7pzNi6Nu9vs5TRguQZw3">план MVP на 14 дней</a> · <a href="https://claude.ai/artifact/2Apn9hLT3TPH7TxEXS11yG">нейминг Crispwit</a>.</div></footer>
+
+<script>{
+const D={opt:[-8968,-13534,-16775,-19971,-20382,-16822,-9662,-515,10459,23158,37507,53450,71244,91006,113393,138665,167036,199001,234713,271288,308681,346851,385760,425373],
+base:[-9589,-15534,-21086,-28120,-34547,-40104,-45064,-49480,-53388,-56812,-59776,-62297,-64251,-65473,-65926,-65591,-64502,-62591,-60446,-58082,-55513,-52751,-49807,-46692],
+pess:[-9947,-16171,-22194,-21433,-20962,-20808,-20689,-20596,-20523,-20467,-20428,-20405,-20140,-19847,-19538,-19402,-19356,-19401,-19454,-19515,-19583,-19657,-19738,-19824]};
+const S={"20":[[16,-28.6],[12,-21.6],[9,-17.9]],"25":[[23,-43.9],[18,-29.2],[14,-21.4]],"30":[[null,-64.3],[26,-44.4],[19,-29.9]],"35":[[null,-84.9],[null,-62.7],[29,-44.7]],"40":[[null,-124],[null,-83.8],[null,-61.5]]};
+document.getElementById('heat').innerHTML=Object.entries(S).map(([c,r])=>`<tr><td>$${c}</td>${r.map(([m,p])=>`<td class="r ${m===null?'h2':m<=18?'h0':'h1'}">${m===null?'нет':m+'-й мес.'} <span class="note" style="display:block">(${p.toFixed(0).replace('-','−$')} тыс.)</span></td>`).join('')}</tr>`).join('');
+const fig=document.getElementById('cash'),svg=fig.querySelector('svg');
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,narrow=W<520;const L=narrow?44:62,R=12,T=16,B=30;
+ const min=-100000,max=450000,x=i=>L+(W-L-R)*i/23,y=v=>T+(H-T-B)*(max-v)/(max-min);
+ const ink=col('--mute'),line=col('--line');let g='';
+ for(let v=-100000;v<=400000;v+=100000){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?ink:line}" stroke-width="${v===0?1.5:1}"/>`;g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${ink}">${v===0?'0':(v<0?'−':'')+'$'+Math.abs(v/1000)+'k'}</text>`}
+ for(let m=1;m<=24;m++){if(narrow?m%6:m%3)continue;g+=`<text x="${x(m-1)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${ink}">${m}${m===24&&!narrow?' мес.':''}</text>`}
+ const path=(a,c,w)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+ g+=path(D.pess,col('--miss'),2.5)+path(D.base,col('--pet'),3)+path(D.opt,col('--amb'),3);
+ const dot=(i,v,c,t,dy)=>`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${c}"/><text x="${x(i)+8}" y="${y(v)+dy}" font-size="13" font-weight="700" fill="${c}">${t}</text>`;
+ g+=dot(14,D.base[14],col('--pet'),'−$66k',20)+dot(8,D.opt[8],col('--amb'),'окупился',-8);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script>
+</body></html>

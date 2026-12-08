@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нейминг: Crispwit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: decision memo for a founder — conclusion first, calm, exact.
+   IDEA: the brand's "namespace plate": one string stamped into every place it must live.
+   PICTURE: a big wordmark with live-looking slots (URL bar, GitHub, @handle, App Store, share card) and their status.
+   COLOUR and TYPE: product palette — petrol #0B5F63 ground, amber #C47200 win accent; Manrope.
+   LAYOUT: petrol hero band with the plate, then verdict, top-5, identity map, steps, caveats. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1416);--ink:light-dark(#0f1a1c,#e8f1f1);--mute:light-dark(#4d5e61,#9fb3b5);--line:light-dark(#dde6e7,#22353a);--pet:#0B5F63;--pet2:light-dark(#0B5F63,#3CC4CB);--amb:light-dark(#C47200,#F2A93B);--soft:light-dark(#f2f7f7,#121e21);--ok:light-dark(#0B5F63,#3CC4CB);--no:light-dark(#8a8178,#8f8880)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0 0 14px}h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}h2{font-size:clamp(24px,2.6vw,32px);font-weight:800}
+p{max-width:70ch}.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+.hero{background:var(--pet);color:#eaf6f6}
+.hero p{color:#cfe7e7;font-size:17px}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.word{font-size:clamp(52px,8vw,104px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:6px 0 18px;color:#fff}.word b{color:#F2A93B;font-weight:800}
+.plate{display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px}
+.slot .k{flex:none;width:92px;font-size:13px;color:#a9d3d4}
+.slot .v{flex:1;font-family:"JetBrains Mono",monospace;font-size:15px;color:#fff;overflow-wrap:anywhere}
+.slot .s{flex:none;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:#F2A93B;color:#2a1700;white-space:nowrap}
+.slot .s.q{background:rgba(255,255,255,.18);color:#e8f4f4}.slot .s.x{background:#8f8880;color:#fff}
+.share{margin-top:4px;background:#0a4a4d;border-radius:12px;padding:14px;font-size:15px}
+.share .e{font-size:22px;letter-spacing:4px}
+.tldr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}
+.tldr div{border-top:3px solid var(--line);padding-top:12px}.tldr div.a{border-color:var(--amb)}
+.tldr strong{display:block;font-size:19px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-weight:700}
+tr.pick td{background:var(--soft)}tr.pick td:first-child{box-shadow:inset 3px 0 var(--amb)}
+.y{color:var(--ok);font-weight:700;white-space:nowrap}.x{color:var(--no);font-weight:700;white-space:nowrap}.u{color:var(--mute);white-space:nowrap}
+.alt{background:var(--soft)}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h3{margin:0 0 10px;font-size:18px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+.card dt{color:var(--mute)}.card dd{margin:0;overflow-wrap:anywhere}
+ol.steps{padding-left:22px;max-width:78ch}ol.steps li{margin:0 0 10px}
+.cost td.n{font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav a{color:var(--pet2);text-decoration:none;font-weight:600}nav a:focus-visible,a:focus-visible{outline:2px solid var(--amb);outline-offset:3px}
+a{color:var(--pet2)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+@media(max-width:820px){.hgrid,.map{grid-template-columns:minmax(0,1fr)}.tldr{grid-template-columns:minmax(0,1fr)}}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.slot .k{width:70px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="wrap hgrid">
+  <div>
+    <h1>Outthink занят. Рекомендуем Crispwit: одна строка везде</h1>
+    <div class="word">crisp<b>wit</b></div>
+    <p>Crisp (чёткий, острый) + wit (сообразительность): острый ум за пять минут в день. Свободны .com, .app, GitHub и npm. Точных совпадений в App Store и базах товарных знаков не найдено.</p>
+    <p class="note" style="color:#a9d3d4">Проверка 05.12.2026. Ничего не зарегистрировано.</p>
+  </div>
+  <div class="plate" aria-label="Где живёт имя">
+    <div class="slot"><span class="k">Домен</span><span class="v">crispwit.com</span><span class="s">свободен</span></div>
+    <div class="slot"><span class="k">Редирект</span><span class="v">crispwit.app → .com</span><span class="s">свободен</span></div>
+    <div class="slot"><span class="k">GitHub</span><span class="v">github.com/crispwit</span><span class="s">свободен</span></div>
+    <div class="slot"><span class="k">npm</span><span class="v">crispwit · @crispwit/*</span><span class="s">свободен</span></div>
+    <div class="slot"><span class="k">X</span><span class="v">@crispwit</span><span class="s q">вероятно</span></div>
+    <div class="slot"><span class="k">IG / TikTok</span><span class="v">@crispwit</span><span class="s q">проверить вручную</span></div>
+    <div class="slot"><span class="k">YouTube</span><span class="v">@crispwit → @crispwitapp</span><span class="s x">занят</span></div>
+    <div class="share">Crispwit #142 · 4/5<div class="e">🟧🟦⬛⭐⬜</div><span class="mono">crispwit.com</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll"><a href="#outthink">Почему не Outthink</a><a href="#top5">Топ-5</a><a href="#map">Карта идентичности</a><a href="#steps">Шаги и бюджет</a><a href="#limits">Что не проверено</a></nav>
+
+<section class="band"><div class="wrap">
+  <div class="tldr">
+    <div><strong>Outthink: 3/10</strong>Заняты .com (корпоративный владелец с 2003), .app, GitHub и YouTube. Есть OutThink Ltd (обучение, Лондон), марка IBM и приложение «Outthink — Mental Frameworks» в той же нише.</div>
+    <div class="a"><strong>Crispwit: 8/10</strong>Два частых слова, пишется на слух однозначно, работает как ритуал: «Did you Crispwit today?» Подходит к палитре: «хруст» победы в янтарном цвете.</div>
+    <div><strong>Резерв</strong>Quickaha (7/10, буквально «quick aha») и Honewit (6.5/10, «hone your wit», но рядом марка HONE в классе 41).</div>
+  </div>
+  <p class="note">Субагент прогнал через реестр .com около 1000 вариантов, свободны примерно 13%. Короткие слова на think, mind, brain, wit и smart заняты все. Домены лидеров я перепроверил отдельно: crispwit, quickaha и honewit свободны в .com и .app, outthink занят в обоих.</p>
+</div></section>
+
+<section class="band alt" id="outthink"><div class="wrap">
+  <h2>Outthink нельзя сделать одной строкой везде</h2>
+  <table class="stack"><thead><tr><th>Где</th><th>Статус</th><th>Детали</th></tr></thead><tbody>
+    <tr><td>outthink.com</td><td class="x">занят</td><td>С 2003 года, корпоративный регистратор CSC, продлён до 2027. Выкуп маловероятен или дорог.</td></tr>
+    <tr><td>outthink.app</td><td class="x">занят</td><td>OutThink, платформа security awareness training (основной домен outthink.io).</td></tr>
+    <tr><td>GitHub, YouTube, X</td><td class="x">заняты</td><td>X: косвенная проверка.</td></tr>
+    <tr><td>USPTO</td><td class="x">конфликт</td><td>OUTTHINK, IBM (сер. 79199660, статус противоречив), а также OUT THINK и OUTTHINKER.</td></tr>
+    <tr><td>App Store</td><td class="x">конфликт</td><td>«Outthink — Mental Frameworks»: ментальные модели, почти та же ниша.</td></tr>
+    <tr><td>getoutthink.com</td><td class="y">свободен</td><td>Только с префиксом. Слово остаётся доступным для слогана: «Outthink your day».</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="band" id="top5"><div class="wrap">
+  <h2>Топ-5: Crispwit единственный чистый по всем каналам</h2>
+  <table class="stack"><thead><tr><th>Имя</th><th>Смысл</th><th>.com</th><th>.app</th><th>GitHub</th><th>Соцсети</th><th>Риски</th><th>Балл</th></tr></thead><tbody id="t5"></tbody></table>
+  <p class="note">Отсеяны среди прочего: Whetday (на слух «wet day»), Whizday (сленг), производные от Wordle (*‑dle), всё со Spark (у Elevate есть «Spark: Daily Learning Puzzles»), Witsy (witsy.io, обучение Excel), Thinkly (только выкуп).</p>
+</div></section>
+
+<section class="band alt" id="map"><div class="wrap">
+  <h2>Карта идентичности Crispwit</h2>
+  <div class="map">
+    <div class="card"><h3>Домены</h3><dl>
+      <dt>Основной</dt><dd class="mono">crispwit.com</dd>
+      <dt>301 на него</dt><dd class="mono">www., crispwit.app, getcrispwit.com</dd>
+      <dt>Приложение</dt><dd class="mono">app.crispwit.com</dd>
+      <dt>Квиз-лендинг</dt><dd class="mono">quiz.crispwit.com</dd>
+      <dt>Ссылки из рекламы</dt><dd class="mono">go.crispwit.com</dd>
+      <dt>Шеринг и OG</dt><dd class="mono">share.crispwit.com</dd>
+      <dt>Бэкенд</dt><dd class="mono">api.crispwit.com</dd>
+      <dt>Прочее</dt><dd class="mono">help., status., staging.</dd>
+    </dl></div>
+    <div class="card"><h3>Почта</h3><dl>
+      <dt>Публичный</dt><dd class="mono">hello@crispwit.com</dd>
+      <dt>Служебные</dt><dd class="mono">support@, billing@ (в Paddle), privacy@</dd>
+      <dt>Транзакционные</dt><dd class="mono">mail.crispwit.com</dd>
+      <dt>Рассылки</dt><dd class="mono">news.crispwit.com</dd>
+      <dt>Защита</dt><dd>SPF и DKIM на поддоменах, DMARC на корне</dd>
+    </dl></div>
+    <div class="card"><h3>Код</h3><dl>
+      <dt>GitHub org</dt><dd class="mono">crispwit</dd>
+      <dt>Репозиторий</dt><dd class="mono">crispwit/crispwit (монорепо)</dd>
+      <dt>npm</dt><dd class="mono">crispwit (private), @crispwit/app, /ui, /challenges</dd>
+      <dt>Bundle ID</dt><dd class="mono">com.crispwit.app</dd>
+      <dt>Окружения</dt><dd class="mono">crispwit-prod, crispwit-staging</dd>
+    </dl></div>
+    <div class="card"><h3>Соцсети и витрины</h3><dl>
+      <dt>Хэндл</dt><dd class="mono">@crispwit</dd>
+      <dt>Если занят</dt><dd class="mono">@crispwitapp → @getcrispwit</dd>
+      <dt>YouTube</dt><dd class="mono">@crispwitapp</dd>
+      <dt>App Store</dt><dd>Crispwit: Daily Thinking Game<br><span class="note">Money, odds &amp; AI in 5 minutes</span></dd>
+      <dt>Paddle</dt><dd>Crispwit Plus: Monthly $9.99, Annual $39.99; дескриптор CRISPWIT</dd>
+      <dt>Слоган</dt><dd>Five minutes. One sharp win.</dd>
+    </dl></div>
+  </div>
+</div></section>
+
+<section class="band" id="steps"><div class="wrap">
+  <h2>Зарегистрировать сегодня, марку подать до рекламы</h2>
+  <ol class="steps">
+    <li><strong>Сегодня:</strong> crispwit.com, crispwit.app, getcrispwit.com. Включить WHOIS privacy и автопродление. Свободные имена уходят быстро: GitHub-аккаунт кандидата sprywit создали неделю назад.</li>
+    <li><strong>Сразу же:</strong> GitHub org <span class="mono">crispwit</span>, npm scope <span class="mono">@crispwit</span>, Instagram, TikTok, X; в YouTube <span class="mono">@crispwitapp</span>. Instagram и TikTok проверить вручную при регистрации.</li>
+    <li><strong>DNS:</strong> 301-редиректы на .com, поддомены app. и go., почта (SPF/DKIM/DMARC), ящик hello@.</li>
+    <li><strong>До трат на рекламу:</strong> поиск в USPTO Trademark Search по CRISPWIT и CRISP-маркам в классах 9, 41, 42. Желательно clearance-поиск у юриста.</li>
+    <li><strong>Подача:</strong> intent-to-use на словесный знак CRISPWIT в классах 9 (приложение) и 41 (образовательные услуги), опционально 42.</li>
+    <li><strong>Paddle:</strong> онбординг после того, как на crispwit.com появятся цены, terms и privacy.</li>
+  </ol>
+  <table class="cost" style="max-width:640px;margin-top:20px"><thead><tr><th>Позиция</th><th style="text-align:right">Ориентир</th></tr></thead><tbody>
+    <tr><td>crispwit.com</td><td class="n">~$10–12/год</td></tr>
+    <tr><td>crispwit.app</td><td class="n">~$14–20/год</td></tr>
+    <tr><td>getcrispwit.com</td><td class="n">~$10–12/год</td></tr>
+    <tr><td>GitHub, npm, соцсети</td><td class="n">$0</td></tr>
+    <tr><td>USPTO, 2 класса</td><td class="n">~$700</td></tr>
+    <tr><td>Юрист (по желанию)</td><td class="n">~$500–2 000</td></tr>
+    <tr><td><strong>Старт без юриста</strong></td><td class="n">≈ $750–800</td></tr>
+  </tbody></table>
+  <p class="note">Цены ориентировочные, у регистратора и USPTO актуальные могут отличаться.</p>
+</div></section>
+
+<section class="band alt" id="limits"><div class="wrap">
+  <h2>Что не удалось проверить автоматически</h2>
+  <ul>
+    <li>Хэндлы Instagram и TikTok: сайты отвечают одинаково на любой адрес.</li>
+    <li>X проверен только по коду ответа, поэтому «вероятно».</li>
+    <li>Домены .io и .co: реестр не ответил.</li>
+    <li>Официальная база USPTO не запрашивалась, только агрегаторы (Justia и др.). Это не юридическое заключение.</li>
+    <li>GitHub проверен только для шортлиста.</li>
+  </ul>
+  <p class="note">Источники: <a href="https://trademarks.justia.com/791/99/outthink-79199660.html">OUTTHINK, USPTO 79199660</a> · <a href="https://apps.apple.com/us/app/id6756206189">Outthink — Mental Frameworks</a> · <a href="https://trademark.justia.com/975/65/hone-97565583.html">HONE, USPTO 97565583</a> · <a href="https://apps.apple.com/app/id6744417372">Spark: Daily Learning Puzzles</a> · <a href="https://apps.apple.com/us/app/6736654449">SmartyMe</a></p>
+</div></section>
+
+<script>{
+const Y='<span class="y">свободен</span>',X='<span class="x">занят</span>',U='<span class="u">—</span>';
+const rows=[
+ ['Crispwit','crisp + wit: острый ум, «хрустящая» победа',Y,Y,Y,'X вероятно свободен; YouTube занят → @crispwitapp','Точных совпадений нет; марки CRISP без «wit»','8',1],
+ ['Quickaha','quick aha: быстрый инсайт',Y,Y,Y,'YouTube занят научпоп-каналом Quick AHA','Смысловое пересечение с каналом; стык «quick|aha»','7'],
+ ['Honewit','hone your wit: «Did you hone today?»',Y,Y,Y,'YouTube свободен, X вероятно свободен','Марка HONE в классе 41 (Hone Group, обучение)','6.5'],
+ ['Smartsday','«Every day is Smartsday»',Y,Y,Y,'YouTube свободен','Рядом SmartyMe; 9 букв, не глагол','6'],
+ ['Mindstreak','стрик для ума','<span class="x">продаётся</span>',Y,U,'YouTube и X заняты','Выкуп .com $2–10k+, 10 букв','5.5']];
+document.getElementById('t5').innerHTML=rows.map(r=>`<tr${r[8]?' class="pick"':''}><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td class="n">${r[7]}</td></tr>`).join('');
+}</script>
+</body></html>
