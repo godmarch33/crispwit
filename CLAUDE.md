@@ -14,9 +14,11 @@ Crispwit — ежедневная 5-минутная задача на мышл�
    - Перед началом скажи пользователю, какую задачу берёшь.
 3. **Создай ветку** `claude/<id-задачи>-<коротко>` от свежего `main`. В плане поставь задаче статус `[~]` и укажи ветку.
 4. **Сделай задачу полностью** по её критериям «Готово, когда». Не расширяй объём: всё, что заметил вне задачи, допиши заметкой в план, в соответствующий этап.
+   - **Тесты обязательны:** новая функциональность приходит с новыми модульными тестами, изменённая — с обновлёнными, в той же ветке. Задача без тестов не готова.
+   - Логику выноси из компонентов в чистые функции (`src/lib/`, `scripts/lib/`), чтобы её можно было тестировать.
 5. **Проверь**:
    ```bash
-   npm run lint && npx tsc --noEmit && npm run tokens:check && npm run content:check && npm run build
+   npm run lint && npx tsc --noEmit && npm test && npm run tokens:check && npm run content:check && npm run build
    ```
    - `content:check` запускается и сам перед `npm run build`.
    - Для изменений интерфейса: запусти `npx next start` и `node scripts/smoke-flow.cjs`.
@@ -56,13 +58,19 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - в репозитории только `.env.example` без значений;
   - ключи не просить в чате.
 - Мобильная вёрстка в первую очередь: колонка `max-w-md`, кнопки высотой не меньше 44px, видимый фокус, `motion-safe:` для анимаций.
+- **Тесты:**
+  - Vitest 4, файлы `*.test.ts` рядом с кодом, общие фикстуры в `src/test/fixtures.ts`; `npm test` — один прогон, `npm run test:watch` — в режиме наблюдения.
+  - Тесты идут в часовом поясе `America/New_York` (переход на летнее время), его задаёт `vitest.config.mts`.
+  - Не завязывай тесты на конкретный контент дней: бери фикстуры или `DAYS` по индексу.
+  - Vitest 5 требует Node 24.15+, а локально Node 22. `overrides.vite: ^7` в `package.json` обходит падение npm на цепочке peer-зависимостей vite 8 → devtools → vitest 5. Снять при переходе на Node 24 и Vitest 5.
 
 ## Карта проекта
 
 - `src/app/(app)/today`, `src/app/(app)/challenge` — основной цикл.
 - `src/components/challenge/` — Today, плеер задачи, результат, неделя, клетки, текст для шеринга.
 - `content/days/NNN-<id>.json` — контент, один файл на день; схема `content/day.schema.json`, правила в `content/README.md`, проверка `npm run content:check`. `src/content/days.ts` подгружает файлы.
-- `src/lib/progress.ts` — прогресс (сейчас localStorage, после D3 — Supabase).
+- `src/lib/progress.ts` — прогресс (сейчас localStorage, после D3 — Supabase); `src/lib/week.ts` — неделя; `src/lib/answers.ts` — проверка ответов.
 - `src/styles/tokens.json` → `npm run tokens` → `src/styles/tokens.css`.
-- `scripts/` — генерация и проверка токенов, проверка контента, smoke-тест основного цикла.
+- `scripts/` — генерация и проверка токенов, проверка контента (логика в `scripts/lib/content-check.mjs`), smoke-тест основного цикла.
+- `vitest.config.mts`, `*.test.ts`, `src/test/` — модульные тесты.
 - `docs/MVP_PLAN.md` — план; `docs/business-plan/` — бизнес-план и финмодель.

@@ -1,20 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { MAX_TRIES, isRight, parseNumber } from "@/lib/answers";
 import type { Outcome, Task } from "@/lib/types";
 import { Tile } from "./Tiles";
 
-const MAX_TRIES: Record<Task["kind"], number> = { choice: 2, number: 3, spot: 2 };
 const KEYS = "ABCDEF";
-
-function parseNumber(s: string) {
-  const n = Number(s.replace(/[\s,$%]/g, ""));
-  return s.trim() === "" || Number.isNaN(n) ? null : n;
-}
-
-function isRight(task: Task, value: number) {
-  return task.kind === "number" ? Math.abs(value - task.answer) <= task.tolerance : value === task.answer;
-}
 
 /** Byline of the AI assistant whose reasoning the bonus asks you to check. */
 export function AiByline({ className = "" }: { className?: string }) {

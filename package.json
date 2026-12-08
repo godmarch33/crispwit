@@ -10,7 +10,9 @@
     "lint": "eslint",
     "tokens": "node scripts/build-tokens.mjs",
     "tokens:check": "python3 scripts/validate-palette.py",
-    "content:check": "node scripts/check-content.mjs"
+    "content:check": "node scripts/check-content.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -26,6 +28,10 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "vite": "^7.0.0"
   }
 }
