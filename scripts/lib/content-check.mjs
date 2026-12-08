@@ -5,6 +5,7 @@ import Ajv from "ajv";
 import { evaluate } from "./calc.mjs";
 import { fieldPath, schemaMessage } from "./schema-messages.mjs";
 
+/** The JSON Schema of a day file, content/day.schema.json. */
 export const schema = JSON.parse(readFileSync(new URL("../../content/day.schema.json", import.meta.url), "utf8"));
 const validate = new Ajv({ allErrors: true, discriminator: true, verbose: true }).compile(schema);
 

@@ -2,6 +2,7 @@ import { addDays, weekOf, type DateKey } from "@/lib/dates";
 import { WEEKLY_GOAL, dayFor, dayState, type Progress } from "@/lib/progress";
 import type { DayState } from "@/lib/types";
 
+/** How a day of the week looks on the week strip. */
 export type WeekCell = DayState | "missed" | "today" | "future" | "before";
 
 /** The Monday-first week around `today`, its count towards the weekly goal and the copy for the strip. */

@@ -2,7 +2,10 @@
 // Grammar: sum = product (("+" | "-") product)*; product = unary (("*" | "/") unary)*;
 // unary = ("-" | "+") unary | primary ("^" unary)?; primary = number | "(" sum ")" | name "(" sum ("," sum)* ")".
 
-/** Functions `calc` may use. */
+/**
+ * Functions `calc` may use, by name.
+ * @type {Record<string, (...args: number[]) => number>}
+ */
 export const FUNCTIONS = {
   round: (x, digits = 0) => Math.round(x * 10 ** digits) / 10 ** digits,
   floor: Math.floor,

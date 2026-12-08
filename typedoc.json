@@ -1,0 +1,12 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Crispwit",
+  "entryPoints": ["src/lib/*.ts", "src/content/days.ts", "src/components/challenge/share.ts", "scripts/lib/*.mjs"],
+  "exclude": ["**/*.test.ts"],
+  "out": "docs-site",
+  "readme": "README.md",
+  "projectDocuments": ["docs/ci-cd.md", "docs/MVP_PLAN.md", "content/README.md"],
+  "requiredToBeDocumented": ["Function", "Variable", "TypeAlias", "Interface", "Class", "Enum"],
+  "validation": { "notExported": true, "invalidLink": true, "notDocumented": true },
+  "treatValidationWarningsAsErrors": true
+}
