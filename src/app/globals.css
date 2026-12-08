@@ -10,9 +10,12 @@ html {
   color: var(--cw-ink);
 }
 
-:focus-visible {
-  outline: 2px solid var(--cw-focus);
-  outline-offset: 2px;
+/* In the base layer so a component can draw focus its own way (the number field shows it on its frame). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--cw-focus);
+    outline-offset: 2px;
+  }
 }
 
 @keyframes pop {

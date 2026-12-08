@@ -11,8 +11,8 @@ const CELL: Record<Cell, { cls: string; label: string }> = {
   win: { cls: "bg-win", label: "all solved on your own" },
   hint: { cls: "bg-hint", label: "done with help" },
   missed: { cls: "bg-missed", label: "missed" },
-  today: { cls: "border-2 border-primary", label: "today, not done yet" },
-  future: { cls: "border-2 border-dashed border-border", label: "upcoming" },
+  today: { cls: "ring-2 ring-inset ring-primary", label: "today, not done yet" },
+  future: { cls: "ring-[1.5px] ring-inset ring-border", label: "upcoming" },
   before: { cls: "bg-surface-2", label: "before you started" },
 };
 
@@ -33,20 +33,24 @@ export function WeekStrip({ progress, today }: { progress: Progress; today: Date
   const left = Math.max(0, WEEKLY_GOAL - count);
   const missedYesterday = cells.find((c) => c.key === addDays(today, -1))?.cell === "missed";
 
-  const line =
+  // The count sits next to the title; the line under it says what the count means.
+  const [tally, note] =
     left === 0
-      ? `${count} of 7 days. Week done. Anything more is a bonus.`
+      ? [`${count} of 7 days`, "Week done. Anything more is a bonus."]
       : missedYesterday && count > 0
-        ? `${count} of ${WEEKLY_GOAL} days. Missing a day resets nothing.`
-        : `${count} of ${WEEKLY_GOAL} days. ${left} to go this week.`;
+        ? [`${count} of ${WEEKLY_GOAL} days`, "Missing a day resets nothing."]
+        : [`${count} of ${WEEKLY_GOAL} days`, `${left} to go this week.`];
 
   return (
     <section aria-labelledby="week-title">
-      <h2 id="week-title" className="text-lg font-bold">
-        Your week
-      </h2>
-      <p className="mt-0.5 text-[15px] text-ink-muted">{line}</p>
-      <ol className="mt-4 grid grid-cols-7 gap-2">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="week-title" className="text-lg font-bold">
+          Your week
+        </h2>
+        <p className="text-[15px] font-bold tabular-nums">{tally}</p>
+      </div>
+      <p className="mt-0.5 text-[15px] text-ink-muted">{note}</p>
+      <ol className="mt-3.5 grid grid-cols-7 gap-2">
         {cells.map(({ key, cell }, i) => (
           <li key={key} className="flex flex-col items-center gap-1.5">
             <span
