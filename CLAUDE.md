@@ -69,7 +69,9 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - E2E и пиксельные — `e2e/`, Playwright против собранного приложения, время зафиксировано в `e2e/support/test.ts`. Ответы задач берутся из `content/days`, а не пишутся в тесте.
   - Тесты идут в часовом поясе `America/New_York` (переход на летнее время), его задаёт `vitest.config.mts`.
   - Не завязывай тесты на конкретный контент дней: бери фикстуры или `DAYS` по индексу.
-  - TypeScript держится на 6.0.x (`~6.0.3`): `typescript-eslint` и `eslint-config-next` принимают < 6.1, typedoc — ≤ 6.0 (исключение в `.github/dependabot.yml`).
+  - Node 24: `.nvmrc`, `engines.node` и мажорная версия `@types/node` совпадают, это проверяет `scripts/toolchain.test.ts`.
+  - TypeScript 7 стоит рядом с 6.0: `tsc` — TypeScript 7 (алиас `@typescript/native`), а `typescript` — алиас `@typescript/typescript6` с API 6.0 для `typescript-eslint`, typedoc и `next build`. TypeScript 7 под именем `typescript` не ставь: это ломает `npm ci` (PR #8). Подробности и условия снятия схемы — в `docs/ci-cd.md`, раздел «Node и TypeScript».
+  - `tsconfig`: `verbatimModuleSyntax` и `erasableSyntaxOnly`. Типы импортируй через `import type`; enum, namespace и параметры-свойства не используй (Node 24 снимает типы сам).
   - `overrides.typedoc.minimatch: ^11.0.8` и патч `patches/typedoc+0.28.20.patch` (применяет `postinstall` через `patch-package`) закрывают уязвимости minimatch 10.x в typedoc: minimatch 11 убрал `matchOne`, патч повторяет upstream-фикс TypeStrong/typedoc#3169. Снять оба, когда typedoc выпустит версию с minimatch 11 (issue #3150); при обновлении typedoc `patch-package` упадёт на несовпадении версии — это сигнал.
 
 ## Чистый код

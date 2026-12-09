@@ -48,7 +48,7 @@
 - **Бренд:** Crispwit, crispwit.com, слоган «Five minutes. One sharp win.»
 - **Палитра D «Petrol & Amber»:** `src/styles/tokens.json`. Янтарный (`win`) только для задач, решённых самостоятельно. Проверка: `npm run tokens:check`.
 - **Шрифт:** Schibsted Grotesk. Клетки результата 🟧🟦⬛⭐⬜ — сквозной элемент интерфейса.
-- **Стек:** Next.js 16 (App Router, `cacheComponents`), Tailwind v4, TypeScript. Далее: Supabase (Postgres + Auth), Paddle Billing, PostHog, Resend, Vercel.
+- **Стек:** Next.js 16 (App Router, `cacheComponents`), Tailwind v4, TypeScript 7 (API 6.0 для инструментов), Node 24. Далее: Supabase (Postgres + Auth), Paddle Billing, PostHog, Resend, Vercel.
 - **Формат дня:** идея на 60 секунд → 3 задачи → бонус «найди ошибку AI». Неделя: цель 5 из 7.
 - **Цены:** Plus $9.99/мес или $39.99 за первый год (тариф основателей, затем $59.99). Без пробного периода, гарантия возврата 30 дней.
 - **Бесплатно навсегда:** задача дня. **Plus открывает** (решение для MVP, 🤝 подтвердить в `Q3`): архив всех прошлых дней, треки по темам (повтор любых дней темы), статистику роста, 2 заморозки недели в месяц.
@@ -201,6 +201,10 @@
   - Сделано в PR #10 (`claude/L1-e2e-visual-security`, слит): компонентные тесты (jsdom, Testing Library) для `TaskPlayer`, `ChallengeFlow`, `TodayView`, `ResultView`, `WeekStrip`, `Tiles`; Playwright e2e основного цикла вместо `scripts/smoke-flow.cjs`; пиксельные тесты 17 экранов в двух темах в закреплённом Docker-образе; заголовки безопасности; ZAP, Semgrep OWASP Top 10, Snyk и охрана защищённых тестов в CI. Остаются e2e квиза, оплаты и входа — вместе с Q2, Q4, D2.
   - CI в GitHub Actions: lint, tsc, `npm test`, `tokens:check`, `content:check`, build, e2e. Сделано в ветке `claude/L1-ci-cd` (кроме e2e квиза, оплаты и входа): workflows CI, Release, CodeQL, Docs on Pages, Dependabot; покрытие с порогами, документация TypeDoc, standalone-артефакт. В `claude/L1-e2e-visual-security` smoke-тест заменён на e2e и пиксельные тесты артефакта, все новые jobs — в `needs` «CI result».
   - Заметка по правилам чистого кода: `src/components/challenge/TaskPlayer.tsx` — god-компонент (332 строки, 8 `useState`: попытки, подсказки, ввод трёх видов задач, шторка). Тесты для этого уже есть: компонентные `TaskPlayer.test.tsx` и `ChallengeFlow.test.tsx`, e2e и пиксельные; разделение не должно менять ни один из них. Разделение: логику попыток и подсказок — в редьюсер `src/lib/` с модульными тестами, разметку — на компоненты выбора, числового ввода, шагов AI и шторки. `ChallengeFlow.tsx` (95 строк в одной функции): вынести экран идеи и предложение бонуса в отдельные компоненты, переходы между шагами — в lib.
+  - Заметки из обновления до Node 24 и TypeScript 7 (`claude/node24-ts7`):
+    - `noUncheckedIndexedAccess` даёт 91 ошибку типов. Включить отдельной задачей: обращения по индексу (`DAYS[i]`, задачи дня) получат проверку на `undefined`.
+    - Образ Playwright 1.65.2 несёт Node 26. `npm run visual` без `BASE_URL` запускает standalone-сервер внутри образа, то есть на Node 26, а CI — на Node 24 хоста. Пиксели от этого не зависят; при обновлении образа сверить.
+    - Плагины `eslint-config-next` 16.5.1 (`eslint-plugin-react`, `-import`, `-jsx-a11y`) объявляют peer `eslint` ≤ 9, у нас ESLint 10: npm пишет `ERESOLVE overriding peer dependency`. Так было и до обновления, линтер работает. Ждать новых версий плагинов.
   - Заметка из C1 закрыта: `@playwright/test` 1.65.2 вместо `playwright`, версия совпадает с образом в `scripts/playwright-docker.sh`; Dependabot его не обновляет (новый Chromium перерисует эталоны), обновление вручную по `docs/testing.md`.
 - [ ] **L2** 🤖 **Деплой.**
   - Проект в Vercel: production на `crispwit.com` и `app.crispwit.com`, preview-окружение для веток, переменные окружения.
@@ -208,6 +212,7 @@
   - Страницы ошибок 404 и 500 в стиле бренда.
   - Заметка из CI: сборка уже standalone (`output: "standalone"`), CI пакует её в артефакт с аттестацией. Решить: Vercel собирает сам или выкладывает готовую сборку (`vercel deploy --prebuilt`). Ключи Vercel — в GitHub Environment `production` с обязательным одобрением.
   - Нужно от основателя: `O1`, `O4`.
+  - Заметка из обновления до Node 24: Vercel берёт мажорную версию Node из `engines.node` (`24.x`); сверить в настройках проекта, что там не задана другая.
   - Заметка из L1: проверить, что Vercel отдаёт заголовки безопасности из `next.config.ts` (e2e `security-headers.spec.ts` можно прогнать против preview через `BASE_URL`); страницы 404 и 500 без деталей ошибки (OWASP A10, ZAP 90022).
 - [ ] **L3** 🤖 **Проход по доступности и устройствам.**
   - iPhone Safari и Android Chrome, клавиатура, VoiceOver на основном цикле, `prefers-reduced-motion`, размер шрифта 200%.
@@ -305,6 +310,18 @@
 ## 13. Журнал сессий
 
 Новые записи сверху. Формат: дата · задача · ветка или PR · что сделано · что осталось или риски.
+
+- 2026-12-09 · Node 24 и TypeScript 7, по запросу основателя · `claude/node24-ts7` · Схема — `docs/ci-cd.md`, раздел «Node и TypeScript».
+  - Node 24.23.0 (LTS Krypton): `.nvmrc` = 24, `engines.node` = `24.x`, `@types/node` ^24.19.4 вместо ^26 (снят риск «типы новее рантайма»). `engine-strict` не включён: он ломает установку только lock-файла, которую Dependabot делает на своей версии Node.
+  - TypeScript 7.0.2 рядом с 6.0 по схеме из заметок к релизу TypeScript 7 и документации Next 16.5. `tsc` — TS 7 (`@typescript/native`): проверка 976 файлов за 0,15 с против 1,9 с у TS 6. `typescript` — `@typescript/typescript6` (API 6.0.3) для ESLint, typedoc и `next build`.
+  - Сначала контрактный тест `scripts/toolchain.test.ts`: версии Node согласованы, `tsc` — 7, API — 6.0. На старой схеме упал, а при TS 7 под именем `typescript` (как в PR #8) падает с `expected '7.0.2' to match /^6\.0\./`.
+  - `tsconfig`: `verbatimModuleSyntax` и `erasableSyntaxOnly`, 0 ошибок; Node 24 снимает типы сам и так грузит `next.config.ts`. Отдельным рефакторингом `fileURLToPath` заменён на `import.meta.dirname` в `check-content.mjs` и `vitest.config.mts`. Dependabot: исключение мажорных версий `@types/node`.
+  - Проверки на Node 24 и npm 11.21.3 зелёные: lint, typecheck, 188 тестов с порогами покрытия, токены, контент, docs, build, e2e 10/10, пиксельные 34/34, Semgrep 0, ZAP 0 провалов, actionlint, защищённые тесты не тронуты, `npm audit` 0.
+  - Риски:
+    - редактор, который берёт TypeScript из `node_modules/typescript`, не видит стандартную библиотеку: нужно переключить его на TS 7 или на `@typescript/old`;
+    - `npm ls` помечает `@typescript/native` как invalid до TS 7.1;
+    - неизвестно, обновляет ли Dependabot алиасы npm;
+    - Node 24 с октября в режиме Maintenance LTS, Active LTS — Node 26.
 
 - 2026-12-09 · исключения Dependabot, по запросу основателя · `claude/dependabot-ignores` · Сняты исключения, у которых пропала причина. Vitest 5.1 поддерживает Node 22.12+ (запрет «нужен Node 24.15+» устарел), поэтому Vitest и `@vitest/coverage-v8` — 5.1.2, vite — 8.4.2, `overrides.vite` удалён (`npm ci` на npm 10 проходит), jest-dom — 8.0.0. TypeScript поднят до 6.0.3 (`~6.0.3`), исключение осталось для 6.1 и выше: `typescript-eslint` и `eslint-config-next` 16.5 принимают < 6.1, typedoc 0.28 — ≤ 6.0. Исключение для `@playwright/test` оставлено намеренно: новая версия несёт новый Chromium и перерисовывает пиксельные эталоны, обновление идёт вручную вместе с образом. Все проверки зелёные, 184 теста, Playwright 88 из 88 (`--repeat-each 2`).
 
