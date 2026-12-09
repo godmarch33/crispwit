@@ -6,10 +6,9 @@ FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164
 LABEL org.opencontainers.image.source="https://github.com/godmarch33/crispwit" \
       org.opencontainers.image.description="Crispwit: the CI build artifact served by node server.js"
 
-# HOSTNAME: listen on every interface, not on the container's name. The host may override PORT.
+# The host may override PORT (Render sets 10000).
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
-    HOSTNAME=0.0.0.0 \
     PORT=3000
 
 WORKDIR /app
@@ -17,4 +16,6 @@ WORKDIR /app
 COPY --chown=node:node crispwit/ ./
 USER node
 EXPOSE 3000
-CMD ["node", "server.js"]
+# Next's server listens on HOSTNAME. Render, like any Kubernetes host, sets it to the pod's name and overrides an
+# ENV value, so the server would listen on that name only and the proxy would answer 502. The command sets it.
+CMD ["env", "HOSTNAME=0.0.0.0", "node", "server.js"]

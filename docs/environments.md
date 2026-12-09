@@ -137,7 +137,7 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 
 1. Зарегистрироваться на [app.netlify.com](https://app.netlify.com) через GitHub, тариф Free.
 2. **Add new project → Import an existing project → GitHub.** В окне GitHub дать приложению Netlify доступ только к репозиторию `godmarch33/crispwit` (Only select repositories).
-3. Имя проекта — например, `crispwit-test`: оно войдёт в адрес превью. Ветка — `main`. Команду сборки Netlify возьмёт из `netlify.toml`. Остальные поля оставить пустыми, переменные окружения не нужны.
+3. Имя проекта — например, `crispwit-preview`: оно войдёт в адрес превью. Ветка — `main`. Команду сборки Netlify возьмёт из `netlify.toml`. Остальные поля оставить пустыми, переменные окружения не нужны.
 4. **Deploy.** Первая сборка `main` завершится как **Canceled** — так и задумано: production не собирается.
 5. В настройках проекта (Project configuration), раздел **Continuous deployment**:
    - **Branches and deploy contexts:** Deploy Previews — «Any pull request against your production branch / branch deploy branches» (по умолчанию так и есть), Branch deploys — только production branch.
@@ -206,8 +206,10 @@ BASE_URL=http://localhost:3125 npm run e2e
 ### Настройка (основатель, один раз)
 
 1. **Слить PR с этими изменениями.** CI на `main` опубликует первый образ `ghcr.io/godmarch33/crispwit:main` (job «Test environment image»). Job деплоя пропустится: `TEST_URL` ещё не задан.
-2. **Сделать образ публичным,** чтобы Render скачивал его без ключей: GitHub → ваш профиль → Packages → `crispwit` → Package settings → Change visibility → **Public**. В образе только собранное приложение, без секретов (`.env` в артефакт не попадают), а код репозитория и так публичный.
-3. **Создать сервис на Render:** зарегистрироваться на [render.com](https://render.com) → New → **Web Service** → **Existing Image** → `ghcr.io/godmarch33/crispwit:main` → Name `crispwit-test` → регион ближе к вам → Instance Type **Free**. В Advanced: Health Check Path `/today`. Затем Deploy Web Service. Через пару минут сервис ответит по адресу из карточки.
+2. **Доступ к образу:** https://github.com/users/godmarch33/packages/container/crispwit/settings
+   - **Manage Actions access → Add Repository → `crispwit`, роль Write.** Без этого GHCR отклоняет публикацию (`error from registry: denied`), если пакет с таким именем уже есть. Затем перезапустить упавший job: `gh run rerun <id прогона> --failed`.
+   - **Danger Zone → Change visibility → Public,** чтобы Render скачивал образ без ключей. В образе только собранное приложение, без секретов (`.env` в артефакт не попадают), а код репозитория и так публичный.
+3. **Создать сервис на Render:** зарегистрироваться на [render.com](https://render.com) → New → **Web Service** → вкладка **Existing Image**, не Git Provider: сервис из репозитория собирает код сам и сразу после коммита, до CI, а deploy hook с образом для него не работает. Образ: `ghcr.io/godmarch33/crispwit:main` → Name `crispwit-test` → регион ближе к вам → Instance Type **Free**. В Advanced: Health Check Path `/today`. Затем Deploy Web Service. Через пару минут сервис ответит по адресу из карточки.
 4. **Окружение `test` в GitHub:** Settings → Environments → New environment `test` → Deployment branches and tags: Selected branches → `main`. Деплоить в test сможет только `main`.
 5. **Секрет:** в Render — Settings → Deploy Hook, скопировать адрес. В обычном терминале (не через `!` в Claude Code: там нет ввода, и сохранится пустой секрет):
 
