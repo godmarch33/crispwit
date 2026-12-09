@@ -29,19 +29,7 @@
       "description": "Exactly 3 core tasks, in the order they are played. Mix the kinds so the days don't feel the same.",
       "minItems": 3,
       "maxItems": 3,
-      "items": {
-        "type": "object",
-        "required": ["kind"],
-        "discriminator": { "propertyName": "kind" },
-        "oneOf": [
-          { "$ref": "#/definitions/choiceTask" },
-          { "$ref": "#/definitions/numberTask" },
-          { "$ref": "#/definitions/orderTask" },
-          { "$ref": "#/definitions/multiTask" },
-          { "$ref": "#/definitions/sortTask" },
-          { "$ref": "#/definitions/matchTask" }
-        ]
-      }
+      "items": { "$ref": "#/definitions/coreTask" }
     },
     "star": { "$ref": "#/definitions/spotTask" }
   },
@@ -62,6 +50,20 @@
     "explanation": {
       "$ref": "#/definitions/text",
       "description": "Shown after the answer: the result first, then why, in 1–3 sentences."
+    },
+    "coreTask": {
+      "type": "object",
+      "description": "A task the player answers: one of the six kinds, told apart by \"kind\".",
+      "required": ["kind"],
+      "discriminator": { "propertyName": "kind" },
+      "oneOf": [
+        { "$ref": "#/definitions/choiceTask" },
+        { "$ref": "#/definitions/numberTask" },
+        { "$ref": "#/definitions/orderTask" },
+        { "$ref": "#/definitions/multiTask" },
+        { "$ref": "#/definitions/sortTask" },
+        { "$ref": "#/definitions/matchTask" }
+      ]
     },
     "choiceTask": {
       "type": "object",

@@ -370,7 +370,7 @@ describe("schema", () => {
   it("knows the same task kinds as the app", async () => {
     const { MAX_TRIES } = await import("@/lib/answers");
     const kindOf = (ref: string) => schema.definitions[ref.split("/").pop()!].properties.kind.const;
-    const core = schema.properties.tasks.items.oneOf.map((s: Json) => kindOf(s.$ref));
+    const core = schema.definitions.coreTask.oneOf.map((s: Json) => kindOf(s.$ref));
     expect([...core, kindOf(schema.properties.star.$ref)].sort()).toEqual(Object.keys(MAX_TRIES).sort());
   });
 
