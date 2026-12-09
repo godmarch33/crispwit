@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 // Dates are local-calendar keys, so tests run in a US time zone with daylight saving time.
@@ -8,7 +8,7 @@ process.env.TZ = "America/New_York";
 const ci = process.env.CI === "true";
 
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  resolve: { alias: { "@": path.join(import.meta.dirname, "src") } },
   test: {
     // Unit tests run in Node; component tests (*.test.tsx) render React into jsdom.
     projects: [
