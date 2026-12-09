@@ -57,20 +57,25 @@ export function AnswerSheet({
   buttonRef: RefObject<HTMLButtonElement | null>;
 }) {
   const t = SHEET[result];
+  // The sheet keeps Continue in view: a long answer scrolls above it, inside the sheet.
   return (
     <section
       role="status"
-      className={`fixed inset-x-0 bottom-0 z-10 mx-auto max-h-[60vh] w-full max-w-md overflow-y-auto rounded-t-[20px] ${t.bg} px-5 pt-[22px] pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgb(0_0_0/0.16)] motion-safe:animate-[sheet-up_.28s_cubic-bezier(.2,.8,.2,1)]`}
+      className={`fixed inset-x-0 bottom-0 z-10 mx-auto flex max-h-[60vh] w-full max-w-md flex-col rounded-t-[20px] ${t.bg} px-5 pt-[22px] shadow-[0_-10px_30px_rgb(0_0_0/0.16)] motion-safe:animate-[sheet-up_.28s_cubic-bezier(.2,.8,.2,1)]`}
     >
-      <div className="flex items-center gap-3.5 [perspective:600px]">
-        <Tile state={result} star={star} animate />
-        <h2 className="text-[21px] font-extrabold leading-tight">{t.title}</h2>
+      <div className="min-h-0 overflow-y-auto">
+        <div className="flex items-center gap-3.5 [perspective:600px]">
+          <Tile state={result} star={star} animate />
+          <h2 className="text-[21px] font-extrabold leading-tight">{t.title}</h2>
+        </div>
+        {result === "missed" && <Answer task={task} />}
+        <p className="mt-3.5 text-[16px] leading-relaxed">{task.explanation}</p>
       </div>
-      {result === "missed" && <Answer task={task} />}
-      <p className="mt-3.5 text-[16px] leading-relaxed">{task.explanation}</p>
-      <button ref={buttonRef} type="button" onClick={onContinue} className="mt-5 h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
-        Continue
-      </button>
+      <div className="pt-5 pb-[max(16px,env(safe-area-inset-bottom))]">
+        <button ref={buttonRef} type="button" onClick={onContinue} className="h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
+          Continue
+        </button>
+      </div>
     </section>
   );
 }

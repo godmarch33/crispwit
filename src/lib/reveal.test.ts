@@ -29,11 +29,11 @@ describe("answerLines", () => {
     ]);
   });
 
-  it("lists every right choice of a pick-all task under its letter", () => {
+  it("lists every right choice of a pick-all task, unlettered like its check boxes", () => {
     const multi: MultiTask = { ...base, kind: "multi", choices: ["a", "b", "c", "d"], answer: [0, 3] };
     expect(answerLines(multi)).toEqual([
-      { key: "A", round: false, text: "a" },
-      { key: "D", round: false, text: "d" },
+      { key: null, round: false, text: "a" },
+      { key: null, round: false, text: "d" },
     ]);
   });
 

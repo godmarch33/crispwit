@@ -20,7 +20,7 @@ export function answerLines(task: Task): AnswerLine[] {
     case "order":
       return task.answer.map((item, place) => line(task.items[item], String(place + 1), true));
     case "multi":
-      return task.answer.map((choice) => line(task.choices[choice], OPTION_KEYS[choice]));
+      return task.answer.map((choice) => line(task.choices[choice]));
     case "sort":
       return task.items.map((item, i) => line(`${item} → ${task.groups[task.answer[i]]}`));
     case "match":

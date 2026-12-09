@@ -103,7 +103,7 @@ describe("TaskPlayer: a pick-all task", () => {
   it("lists every right choice when the answer is shown", async () => {
     const { user } = play(multi);
     await user.click(screen.getByRole("button", { name: "Show answer" }));
-    expect(revealedLines()).toEqual(["ATwo", "CFour"]);
+    expect(revealedLines()).toEqual(["Two", "Four"]);
   });
 });
 
