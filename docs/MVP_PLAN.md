@@ -216,7 +216,7 @@
   - Заметка из обновления до Node 24: Vercel берёт мажорную версию Node из `engines.node` (`24.x`); сверить в настройках проекта, что там не задана другая.
   - Заметка из L5: test на Render уже запускает артефакт CI из `main` (образ `docker/server/Dockerfile`); test не закрыт от поисковиков — добавить `noindex` для не-production вместе с настройками production. Превью PR уже работают на Netlify (`docs/environments.md`). Vercel Hobby разрешает только некоммерческое использование, поэтому для Crispwit нужен Pro, и превью Vercel появятся вместе с ним. Тогда решить, оставить ли Netlify.
   - Заметка из L1: проверить, что Vercel отдаёт заголовки безопасности из `next.config.ts` (e2e `security-headers.spec.ts` можно прогнать против preview через `BASE_URL`); страницы 404 и 500 без деталей ошибки (OWASP A10, ZAP 90022).
-- [r] **L5** 🤝 **Окружения dev, preview и test.** Ветка `claude/L5-test-env`, 2026-12-09, по запросу основателя.
+- [r] **L5** 🤝 **Окружения dev, preview и test.** Ветка `claude/L5-test-env` (слита в PR #19), исправление деплоя — `claude/L5-test-image-skip`, 2026-12-09, по запросу основателя.
   - test: после каждого слияния в `main`, когда CI зелёный, тот же артефакт уезжает на Render Free. Jobs `test-image` (образ `docker/server/Dockerfile` в GHCR с аттестацией) и `test-deploy` (deploy hook, ожидание нового `BUILD_ID` через `scripts/wait-for-build.sh`, e2e против test) идут в `ci.yml` после CI result. Тесты: `scripts/wait-for-build.test.ts`, Node образа — в `scripts/toolchain.test.ts`.
   - preview: Netlify Deploy Preview на каждый PR. Тариф Free разрешает коммерческое использование, превью не тратят кредиты. В `netlify.toml` превью собираются через `npm run build`, production-сборки пропускаются (по 15 кредитов из 300 в месяц). Контракт фиксирует тест `scripts/netlify.test.ts`.
   - dev: Docker Compose (`compose.yaml`, `docker/dev/Dockerfile`, ярлыки в `Makefile`: `make up`, `make check`, `make start` и другие). Зависимости контейнер ставит сам, когда меняется `package-lock.json` (`scripts/dev-container.sh`, тест `scripts/dev-container.test.ts`). Node в образе сверяет `scripts/toolchain.test.ts`. Ещё: настройка редактора под TypeScript 7, просмотр с телефона по Wi-Fi (`ALLOWED_DEV_ORIGINS`).
@@ -322,6 +322,11 @@
 ## 13. Журнал сессий
 
 Новые записи сверху. Формат: дата · задача · ветка или PR · что сделано · что осталось или риски.
+
+- 2026-12-09 · L5, исправление: деплой в test пропускался · `claude/L5-test-image-skip` · После слияния PR #19 CI на `main` прошёл, но «Test environment image» и деплой были пропущены. Причина: CI result зависит от «Protected tests unchanged», а этот job на `main` всегда пропускается. GitHub пропускает всё ниже по цепочке `needs`, если в `if` нет функции статуса, и `always()` у самого CI result этого не отменяет.
+  - Сначала тест `scripts/ci-workflow.test.ts` (разбирает `ci.yml`, `yaml` теперь в devDependencies): оба деплойных job ставят `!cancelled()` и явно проверяют результат предыдущего job, образ — только из `main`. На старом `ci.yml` он упал, после исправления прошёл.
+  - Проверить исправление можно только на `main`: после слияния прогон должен опубликовать образ, а деплой пропустится до `O13` (нет `TEST_URL`).
+  - Замечено: у `main` нет защиты ветки, и PR #19 слит, пока ZAP ещё шёл, то есть до CI result. Шаг 1 из «Настройки репозитория» в `docs/ci-cd.md` (ruleset с обязательной проверкой CI result) ещё не сделан.
 
 - 2026-12-09 · L5, test-среда в CI/CD, по запросу основателя · `claude/L5-test-env` · Основатель попросил test, куда после каждого слияния в `main` деплоится артефакт CI. Площадку выбрал основатель: Render Free (без карты, запускает готовый образ). Превью Netlify по PR остаются, среда называется теперь preview.
   - Сначала тесты: `scripts/wait-for-build.test.ts` (локальный HTTP-сервер вместо Render: ждёт новую сборку, ждёт, пока отдаётся старая, падает по таймауту) и Node в `docker/server/Dockerfile` в `scripts/toolchain.test.ts`. Оба упали до появления файлов.
