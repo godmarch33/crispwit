@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkDays, schema } from "./content-check.mjs";
+import { checkDays, checkQuiz, schema } from "./content-check.mjs";
 
 type File = { name: string; text: string };
 type Problem = { file: string | null; at: string; message: string };
@@ -63,7 +63,17 @@ describe("checkDays", () => {
   it("accepts valid days and counts them", () => {
     // the template day has one number task with calc
     const result = checkDays([file(1, day("a")), file(2, day("b"))]);
-    expect(result).toEqual({ problems: [], days: 2, tasks: 8, calcs: 2 });
+    expect(result).toEqual({ problems: [], days: 2, tasks: 8, calcs: 2, taskIds: expect.any(Map) });
+  });
+
+  it("returns the task ids it saw, each with the file that uses it", () => {
+    const { taskIds } = checkDays([file(1, day("a"))]);
+    expect(Object.fromEntries(taskIds)).toEqual({
+      "a-task-1": "001-a.json",
+      "a-task-2": "001-a.json",
+      "a-task-3": "001-a.json",
+      "a-star": "001-a.json",
+    });
   });
 
   it("checks files in name order, whatever order they come in", () => {
@@ -377,5 +387,82 @@ describe("schema", () => {
   it("lists the same topics as the app", async () => {
     const { TOPIC_LABEL } = await import("@/content/days");
     expect([...schema.properties.topic.enum].sort()).toEqual(Object.keys(TOPIC_LABEL).sort());
+  });
+});
+
+describe("checkQuiz", () => {
+  const QUIZ_FILE = "quiz.json";
+  /** A valid quiz: the template day's choice task and its number task with calc. */
+  function quiz(change?: (q: Json) => void): Json {
+    const q: Json = { tasks: structuredClone(TEMPLATE.tasks.slice(0, 2)) };
+    q.tasks.forEach((t: Json, i: number) => (t.id = `quiz-${i + 1}`));
+    change?.(q);
+    return q;
+  }
+  const noIds = new Map<string, string>();
+  const quizMessages = (q: Json, taskIds = noIds) =>
+    checkQuiz({ name: QUIZ_FILE, text: JSON.stringify(q) }, taskIds).problems.map(
+      (p: Problem) => `${p.file}: ${p.at ? `${p.at}: ` : ""}${p.message}`,
+    );
+
+  it("finds no problems in content/quiz.json", () => {
+    const text = readFileSync(new URL("../../content/quiz.json", import.meta.url), "utf8");
+    const result = checkQuiz({ name: QUIZ_FILE, text }, checkDays(realFiles()).taskIds);
+    expect(result.problems).toEqual([]);
+    expect(result.tasks).toBe(2);
+  });
+
+  it("accepts two core tasks and counts them", () => {
+    expect(checkQuiz({ name: QUIZ_FILE, text: JSON.stringify(quiz()) }, noIds)).toEqual({ problems: [], tasks: 2, calcs: 1 });
+  });
+
+  it("allows the $schema pointer", () => {
+    expect(quizMessages(quiz((q) => (q.$schema = "./quiz.schema.json")))).toEqual([]);
+  });
+
+  it("wants exactly 2 tasks", () => {
+    expect(quizMessages(quiz((q) => q.tasks.push({ ...q.tasks[0], id: "quiz-3" })))).toEqual([
+      "quiz.json: tasks: must have exactly 2 items, has 3",
+    ]);
+  });
+
+  it("rejects unknown fields", () => {
+    expect(quizMessages(quiz((q) => (q.title = "Quiz")))).toEqual(['quiz.json: unknown field "title"']);
+  });
+
+  it("keeps the bonus kind out", () => {
+    expect(quizMessages(quiz((q) => (q.tasks[0] = { ...TEMPLATE.star, id: "quiz-1" })))).toEqual([
+      'quiz.json: tasks[0]: kind "spot" is not allowed here; use one of: choice, number, order, multi, sort, match',
+    ]);
+  });
+
+  it("rejects a task id a day already uses, naming the day", () => {
+    expect(quizMessages(quiz(), new Map([["quiz-2", "004-a.json"]]))).toEqual([
+      'quiz.json: tasks[1].id: task id "quiz-2" is already used in 004-a.json',
+    ]);
+  });
+
+  it("rejects a task id repeated within the quiz", () => {
+    expect(quizMessages(quiz((q) => (q.tasks[1].id = "quiz-1")))).toEqual([
+      'quiz.json: tasks[1].id: task id "quiz-1" is already used in quiz.json',
+    ]);
+  });
+
+  it("checks answers against the choices", () => {
+    expect(quizMessages(quiz((q) => (q.tasks[0].answer = 9)))).toEqual([
+      "quiz.json: tasks[0].answer: 9 is out of range: 4 choices, so 0–3 (counting from 0)",
+    ]);
+  });
+
+  it("recomputes calc", () => {
+    expect(quizMessages(quiz((q) => (q.tasks[1].calc = "1 + 1")))).toEqual([
+      'quiz.json: tasks[1].calc: "1 + 1" = 2, but answer is 100 with tolerance 1',
+    ]);
+  });
+
+  it("reports broken JSON with its position", () => {
+    const [p] = checkQuiz({ name: QUIZ_FILE, text: '{ "tasks": [], }' }, noIds).problems;
+    expect(p.file).toBe(QUIZ_FILE);
+    expect(p.message).toMatch(/^not valid JSON: .*position/);
   });
 });
