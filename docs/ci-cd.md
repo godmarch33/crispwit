@@ -35,6 +35,32 @@ title: CI/CD
 
 Защиту ветки `main` достаточно настроить на одну обязательную проверку — **CI result**. Новые jobs добавляются в её `needs`, и настройки репозитория менять не нужно.
 
+## Node и TypeScript
+
+**Node 24** (LTS Krypton, поддержка до 30 апреля 2028). Версия записана в трёх местах, их согласованность проверяет `scripts/toolchain.test.ts`:
+
+- `.nvmrc` — для CI (`node-version-file`) и локально (`nvm use`);
+- `engines.node: "24.x"` — для хостинга (Vercel берёт мажорную версию отсюда), npm на другой версии предупреждает `EBADENGINE`;
+- `@types/node` той же мажорной версии — типы не обещают API новее рантайма.
+
+`engine-strict` не включён: он блокирует и установку только lock-файла, которую Dependabot выполняет на своей версии Node.
+
+**TypeScript 7 рядом с TypeScript 6.0** — схема из заметок к релизу TypeScript 7.0 и документации Next.js 16.5 (`node_modules/next/dist/docs/app/api-reference/config/eslint.md`). У TypeScript 7 пока нет JavaScript API (обещан в 7.1), а `typescript-eslint`, `eslint-config-next` и typedoc его загружают.
+
+| Запись в `package.json` | Что ставится | Кто пользуется |
+|---|---|---|
+| `@typescript/native` → `npm:typescript@^7.0.2` | компилятор на Go, команда `tsc` | `npm run typecheck` |
+| `typescript` → `npm:@typescript/typescript6@~6.0.2` | API TypeScript 6.0 (сам компилятор лежит в `@typescript/old`), команда `tsc6` | ESLint (`typescript-eslint`), typedoc, проверка типов в `next build` (Next находит пакет `typescript` и запускает его `tsc6`) |
+
+- TypeScript 7 нельзя ставить под именем `typescript`: ESLint и typedoc падают, `npm ci` ломается (PR #8). Это ловит `scripts/toolchain.test.ts`, а Dependabot держит `typescript` ниже 6.1.
+- `npm ls` помечает `@typescript/native@7.0.2` как invalid: `typescript-estree` объявляет его необязательной зависимостью для экспериментального бэкенда tsgo и ждёт 7.1+. Бэкенд выключен, на работу это не влияет; пометка уйдёт с TypeScript 7.1.
+- **Редактор.** В `node_modules/typescript` лежит обёртка без `lib.*.d.ts` и `tsserver.js`. Редактор, который берёт TypeScript оттуда, не находит стандартную библиотеку (`Cannot find name 'Promise'`). Есть два варианта:
+  - языковой сервер TypeScript 7: в VS Code — расширение `TypeScriptTeam.native-preview`; плагин Next в TypeScript 7 не работает;
+  - TypeScript 6 из `node_modules/@typescript/old`: в VS Code — `"typescript.tsdk": "node_modules/@typescript/old/lib"`; в JetBrains — Settings → Languages & Frameworks → TypeScript → пакет `node_modules/@typescript/old`.
+- **`tsconfig.json`:** `verbatimModuleSyntax` и `erasableSyntaxOnly` держат код «стираемым». Node 24 сам снимает типы (`process.features.typescript` равно `"strip"`), и Next 16.5 так загружает `next.config.ts`. Enum, namespace, параметры-свойства и импорт типа без `import type` ловит проверка типов, а не падение при запуске.
+- Dependabot может не поддерживать алиасы npm. Если PR на TypeScript 7 не приходят, обновлять вручную: `npm install -D @typescript/native@npm:typescript@^7.x`.
+- **Как снять схему:** когда `typescript-eslint`, `eslint-config-next` и typedoc поддержат TypeScript 7, поставить `"typescript": "^7.x"`, убрать `@typescript/native`, исключение в `dependabot.yml` и проверку API 6.0 в `scripts/toolchain.test.ts`.
+
 ## Артефакт сборки
 
 Один архив на коммит: Next.js в режиме `output: "standalone"` вместе со статикой и `public/`. Для запуска нужен только Node (версия в `.nvmrc`), `node_modules` ставить не нужно.
@@ -106,5 +132,5 @@ docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после 
 
 - **L2:** деплой на Vercel. Preview на каждый PR, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`.
 - **L1:** e2e-тесты квиза, оплаты и входа появятся вместе с этими экранами (Q2, Q4, D2). Пороги покрытия поднимаются по мере роста тестов.
-- **Обновление окружения:** TypeScript 6.1+ и 7 — когда их поддержат `typescript-eslint`, `eslint-config-next` и typedoc (сдвинуть границу исключения в `dependabot.yml`). Playwright обновляется вручную вместе с образом (`docs/testing.md`).
+- **Обновление окружения:** снять схему TypeScript 6 + 7, когда инструменты поддержат TypeScript 7 (раздел «Node и TypeScript»). Node 24 с 20 октября 2026 в режиме Maintenance LTS, Active LTS — Node 26. Переход на Node 26 — по решению основателя: `.nvmrc`, `engines.node` и `@types/node` меняются вместе, их сверяет `scripts/toolchain.test.ts`. Playwright обновляется вручную вместе с образом (`docs/testing.md`).
 - **typedoc:** после релиза с minimatch 11 снять `overrides.typedoc` и `patches/typedoc+0.28.20.patch` (`docs/security.md`).

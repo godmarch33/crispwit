@@ -4,10 +4,9 @@
 // The checks themselves live in scripts/lib/content-check.mjs and are unit-tested there.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkDays } from "./lib/content-check.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(import.meta.dirname, "..");
 const dir = path.resolve(process.argv[2] ?? path.join(root, "content/days"));
 
 let names;

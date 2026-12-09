@@ -2,6 +2,9 @@
   "name": "crispwit",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "postinstall": "patch-package",
     "dev": "next dev",
@@ -37,9 +40,10 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
-    "@types/node": "^26",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.1.2",
     "ajv": "^8.20.0",
     "eslint": "^10",
@@ -48,7 +52,7 @@
     "patch-package": "8.0.1",
     "tailwindcss": "4.3.5",
     "typedoc": "^0.28.20",
-    "typescript": "~6.0.3",
+    "typescript": "npm:@typescript/typescript6@~6.0.2",
     "vitest": "^5.1.2"
   },
   "overrides": {

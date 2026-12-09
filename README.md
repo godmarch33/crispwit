@@ -3,16 +3,18 @@
 [![CI](https://github.com/godmarch33/crispwit/actions/workflows/ci.yml/badge.svg)](https://github.com/godmarch33/crispwit/actions/workflows/ci.yml) [![CodeQL](https://github.com/godmarch33/crispwit/actions/workflows/codeql.yml/badge.svg)](https://github.com/godmarch33/crispwit/actions/workflows/codeql.yml)
 
 Daily 5-minute thinking challenge (money, odds, data, AI literacy) for US adults.
-Next.js 16 · TypeScript · Tailwind CSS v4.
+Next.js 16 · TypeScript 7 · Tailwind CSS v4 · Node 24.
 
 Brand identity: crispwit.com · GitHub `crispwit` · npm `@crispwit/*` · @crispwit (YouTube: @crispwitapp).
 
 ## Development
 
+Requires Node 24 (`.nvmrc`: `nvm use`). TypeScript 7 runs side by side with the TypeScript 6.0 API that ESLint and TypeDoc need; editor setup is in [docs/ci-cd.md](docs/ci-cd.md#node-и-typescript).
+
 ```bash
 npm install
 npm run dev            # http://localhost:3000, token preview at /design
-npm run typecheck      # route types (next typegen) + tsc
+npm run typecheck      # route types (next typegen) + tsc (TypeScript 7)
 npm test               # unit and component tests (npm run test:watch to watch, npm run test:coverage for coverage)
 npm run content:check  # validate content/days/*.json (also runs before every build)
 npm run docs           # API docs into docs-site/
