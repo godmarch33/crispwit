@@ -176,6 +176,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - `src/components/challenge/` — Today, плеер задачи, результат, неделя, клетки, текст для шеринга.
 - `src/components/challenge/task/` — части плеера: ввод для каждого вида задачи, графики, лист ответа. Правила попытки — `src/lib/attempt.ts`, черновики ответов — `src/lib/drafts.ts`, геометрия графиков — `src/lib/charts.ts`, запись верного ответа — `src/lib/reveal.ts`.
 - `content/days/NNN-<id>.json` — контент, один файл на день; схема `content/day.schema.json`, правила в `content/README.md`, проверка `npm run content:check`. `src/content/days.ts` подгружает файлы. `content/quiz.json` — 2 пробные задачи квиза-онбординга (схема `content/quiz.schema.json`).
+- `src/app/(legal)/` — юридические страницы `/terms`, `/privacy`, `/refunds`, `/contact`; тексты — `src/content/legal/` (черновики до вычитки юристом, правила в `content/README.md`), компания и адрес почты — `src/lib/company.ts`, разметка — `src/components/legal/`.
 - `src/lib/progress.ts` — прогресс (сейчас localStorage, после D3 — Supabase); `src/lib/week.ts` — неделя; `src/lib/answers.ts` — проверка ответов.
 - `src/styles/tokens.json` → `npm run tokens` → `src/styles/tokens.css`.
 - `scripts/` — генерация и проверка токенов, проверка контента, запуск Playwright в Docker (`playwright-docker.sh`), сканы ZAP и Semgrep, охрана защищённых тестов. Логика проверки контента в `scripts/lib/`: `content-check.mjs` (правила), `calc.mjs` (калькулятор `calc`), `schema-messages.mjs` (тексты ошибок схемы).
