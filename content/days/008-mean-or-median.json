@@ -1,0 +1,96 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "mean-or-median",
+  "topic": "data",
+  "title": "Average isn't typical",
+  "idea": [
+    "Nine friends each earn $50,000. A tenth earns $1 million. Their average income is now $145,000, and not one of them earns anything like it.",
+    "The average adds everything up and splits it evenly, so one extreme value drags it along. The median is the middle value once you line them all up: half sit above it and half below. One outlier barely moves it.",
+    "Today: find the middle, and spot what's pulling the average."
+  ],
+  "tasks": [
+    {
+      "id": "commute-medians",
+      "kind": "match",
+      "prompt": "Match each set of three commute times to its median.",
+      "left": [
+        "10, 20 and 30 minutes",
+        "5, 10 and 90 minutes",
+        "40, 10 and 25 minutes",
+        "15, 15 and 60 minutes"
+      ],
+      "right": ["10 min", "15 min", "20 min", "25 min"],
+      "answer": [2, 0, 3, 1],
+      "hints": [
+        "Put each set in order, then take the middle value.",
+        "40, 10 and 25 in order is 10, 25, 40.",
+        "A big value at one end doesn't move the middle: 5, 10 and 90 has a median of 10."
+      ],
+      "explanation": "Lined up, the middles are 20, 10, 25 and 15 minutes. The 90-minute trip barely matters to the median, though it would pull the average up to 35."
+    },
+    {
+      "id": "bike-price-typo",
+      "kind": "number",
+      "prompt": "$890 is a typo for $190. What's the real average price?",
+      "visual": {
+        "kind": "bars",
+        "title": "Asking prices for five used bikes",
+        "prefix": "$",
+        "bars": [
+          { "label": "Bike A", "value": 120 },
+          { "label": "Bike B", "value": 150 },
+          { "label": "Bike C", "value": 160 },
+          { "label": "Bike D", "value": 180 },
+          { "label": "Bike E", "value": 890 }
+        ]
+      },
+      "answer": 160,
+      "tolerance": 0,
+      "calc": "(120 + 150 + 160 + 180 + 190) / 5",
+      "prefix": "$",
+      "hints": [
+        "Swap $890 for $190, then add up all five prices.",
+        "The fixed prices add up to $800.",
+        "Split $800 across the 5 bikes."
+      ],
+      "explanation": "$160. The typo had pushed the average up to $300, while the median stayed at $160 the whole time. When one number might be off, the median is the safer guide."
+    },
+    {
+      "id": "salary-must-be-true",
+      "kind": "multi",
+      "prompt": "At one company, the average salary is $95,000 and the median is $52,000. Which of these must be true?",
+      "choices": [
+        "At least half the staff earn $52,000 or less",
+        "Most of the staff earn close to $95,000",
+        "At least one person earns more than $95,000",
+        "Half the staff earn more than $95,000",
+        "Nobody earns less than $52,000"
+      ],
+      "answer": [0, 2],
+      "hints": [
+        "The median splits the staff into two halves.",
+        "If nobody earned more than $95,000, could the average still be $95,000?",
+        "Only if everyone earned exactly $95,000, and the median says they don't."
+      ],
+      "explanation": "The median means at least half earn $52,000 or less, so most can't be near $95,000. And with that half below the average, someone has to earn more than $95,000 to balance them out."
+    }
+  ],
+  "star": {
+    "id": "ai-average-as-middle",
+    "kind": "spot",
+    "intro": "An AI assistant sums up five delivery times. Tap the step where it first goes wrong.",
+    "steps": [
+      "The deliveries took 12, 14, 15, 16 and 63 minutes.",
+      "They add up to 120 minutes, so the average is 24 minutes.",
+      "So half the deliveries took longer than 24 minutes, and half took less.",
+      "A typical delivery takes about 24 minutes."
+    ],
+    "answer": 2,
+    "hints": [
+      "Steps 1 and 2 check out. Test step 3 against the five times.",
+      "How many deliveries took longer than 24 minutes?",
+      "Only the 63-minute one did."
+    ],
+    "explanation": "Step 3 treats the average as the middle. Only 1 of 5 deliveries took longer than 24 minutes; the median, 15 minutes, is what splits them in half, so step 4 is off too."
+  }
+}

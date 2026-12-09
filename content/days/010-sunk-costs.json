@@ -1,0 +1,84 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "sunk-costs",
+  "topic": "decisions",
+  "title": "Spent is spent",
+  "idea": [
+    "You paid $60 for a concert ticket, and on the night you'd rather stay home. The $60 is gone either way, so it shouldn't decide whether you go.",
+    "Money, time or effort that's already spent and can't come back is a sunk cost. It feels like a reason to keep going, but a good choice only weighs what's still ahead: what each option costs from here, and what it gets you.",
+    "Today: set aside what's already spent."
+  ],
+  "tasks": [
+    {
+      "id": "car-counts",
+      "kind": "sort",
+      "prompt": "Keep fixing your old car, or replace it? Sort each by whether it should affect the choice.",
+      "groups": ["Counts", "Doesn't count"],
+      "items": [
+        "The $1,500 you spent on repairs last year",
+        "The $900 the next repair will cost",
+        "What a similar used car costs today",
+        "The weekends you spent working on it"
+      ],
+      "answer": [1, 0, 0, 1],
+      "hints": [
+        "Ask whether it changes depending on what you choose now.",
+        "Money you've already paid stays paid, whatever you decide.",
+        "The next repair and today's prices are still ahead of you."
+      ],
+      "explanation": "The next repair and today's car prices depend on what you choose, so they count. Last year's repairs and the weekends you put in are gone either way."
+    },
+    {
+      "id": "phone-repair",
+      "kind": "number",
+      "prompt": "You've paid $150 toward a phone repair, and it needs $120 more. A refurbished phone that's just as good costs $200. How much do you save by finishing the repair?",
+      "answer": 80,
+      "tolerance": 0,
+      "calc": "200 - 120",
+      "prefix": "$",
+      "hints": [
+        "Compare what each option costs from here.",
+        "The $150 is paid whether you finish the repair or not.",
+        "From here, it's $120 for the repair against $200 for the other phone."
+      ],
+      "explanation": "$80. From here it's $120 against $200. Counting the $150 makes the repair look like $270, but that money is gone whichever you pick."
+    },
+    {
+      "id": "projects-from-here",
+      "kind": "order",
+      "prompt": "Four projects each bring in $100k once done. Order them by what finishing gains you from here, most first.",
+      "items": [
+        "Spent $90k, needs $40k more",
+        "Spent $10k, needs $70k more",
+        "Spent $50k, needs $20k more",
+        "Not started, needs $95k"
+      ],
+      "answer": [2, 0, 1, 3],
+      "hints": [
+        "What's already spent stays spent, whichever projects you finish.",
+        "Gain from here: $100k minus what the project still needs.",
+        "From here, in the order listed, they gain $60k, $30k, $80k and $5k."
+      ],
+      "explanation": "$80k, $60k, $30k, then $5k. The $90k project loses money overall, but that $90k is spent either way: finishing it still brings in $60k more than it costs from here."
+    }
+  ],
+  "star": {
+    "id": "ai-paid-course",
+    "kind": "spot",
+    "intro": "An AI assistant helps you decide whether to finish an online course you paid for. Tap the step where it first goes wrong.",
+    "steps": [
+      "You paid $300 for the course, and it can't be refunded.",
+      "You've done 4 of the 10 lessons and aren't learning much.",
+      "The other 6 lessons would take about 12 hours.",
+      "Quitting now would waste the $300, so you should finish.",
+      "That way, the $300 pays off."
+    ],
+    "answer": 3,
+    "hints": [
+      "Steps 1–3 are facts. Check the first conclusion.",
+      "Is the $300 gone whether you finish or quit?",
+      "From here, finishing costs 12 hours, and that's what to weigh."
+    ],
+    "explanation": "Step 4 counts the $300, which is spent whether you finish or not. The real question is whether 6 more lessons are worth 12 hours of your time, and step 5 rests on the same mistake."
+  }
+}
