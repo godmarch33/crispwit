@@ -1,0 +1,45 @@
+{
+  "$schema": "./quiz.schema.json",
+  "tasks": [
+    {
+      "id": "quiz-gas-price",
+      "kind": "choice",
+      "prompt": "Gas goes from $3.00 to $3.60 a gallon. By what percent did the price go up?",
+      "choices": ["6%", "17%", "20%", "60%"],
+      "answer": 2,
+      "hints": [
+        "Compare the rise with the price it started at.",
+        "The price went up 60 cents.",
+        "60 cents is what share of $3.00?"
+      ],
+      "explanation": "20%. The price rose $0.60, and $0.60 is a fifth of the $3.00 it started at. Measured against the new $3.60 instead, it would look like 17%."
+    },
+    {
+      "id": "quiz-battery",
+      "kind": "number",
+      "prompt": "At this pace, how many more hours after noon until the battery is empty?",
+      "visual": {
+        "kind": "line",
+        "title": "Phone battery left through the morning",
+        "suffix": "%",
+        "points": [
+          { "label": "8 AM", "value": 100 },
+          { "label": "9 AM", "value": 90 },
+          { "label": "10 AM", "value": 80 },
+          { "label": "11 AM", "value": 70 },
+          { "label": "Noon", "value": 60 }
+        ]
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "calc": "60 / ((100 - 60) / 4)",
+      "suffix": "hours",
+      "hints": [
+        "How much charge does it lose each hour?",
+        "It drops 10 points an hour: from 100% at 8 AM to 60% at noon.",
+        "60% left, at 10 points an hour."
+      ],
+      "explanation": "6 hours. The battery loses 10 points an hour, so the 60% left at noon lasts 6 more hours, until about 6 PM."
+    }
+  ]
+}
