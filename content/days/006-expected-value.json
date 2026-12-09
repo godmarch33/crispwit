@@ -1,0 +1,86 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "expected-value",
+  "topic": "probability",
+  "title": "What a chance is worth",
+  "idea": [
+    "A 1 in 10 shot at $50 is worth about $5. Not $50, and not nothing.",
+    "That's expected value: multiply each prize by its chance and add them up. It's what a bet pays per try, on average, if you play it many times. A huge prize with a tiny chance can be worth less than a small sure thing.",
+    "Today: put a price on each chance."
+  ],
+  "tasks": [
+    {
+      "id": "die-prize",
+      "kind": "choice",
+      "prompt": "You roll a die once. A six wins you $6, and anything else wins nothing. On average, what is one roll worth?",
+      "choices": ["$6", "$3", "$1", "$0"],
+      "answer": 2,
+      "hints": [
+        "How often does a six come up?",
+        "On average, a six comes up once every 6 rolls.",
+        "Over 6 rolls you'd win $6 once. Spread it across the 6 rolls."
+      ],
+      "explanation": "$1. A six comes up 1 time in 6, so the roll is worth $6 × 1/6 = $1. A prize times its chance is its expected value."
+    },
+    {
+      "id": "raffle-ticket-value",
+      "kind": "number",
+      "prompt": "On average, how much prize money does one $2 school raffle ticket win?",
+      "visual": {
+        "kind": "dots",
+        "title": "100 raffle tickets, one dot each",
+        "total": 100,
+        "groups": [
+          { "label": "wins $50", "count": 1 },
+          { "label": "win $5", "count": 10 }
+        ]
+      },
+      "answer": 1,
+      "tolerance": 0,
+      "calc": "(1 * 50 + 10 * 5) / 100",
+      "prefix": "$",
+      "hints": [
+        "Add up all the prize money, then split it across every ticket.",
+        "One $50 prize and ten $5 prizes come to $100.",
+        "$100 split across 100 tickets."
+      ],
+      "explanation": "$1. The prizes add up to $100 across 100 tickets, so a ticket wins $1 on average. You pay $2 for it, so the other $1 goes to the school."
+    },
+    {
+      "id": "offers-by-value",
+      "kind": "order",
+      "prompt": "Put these four offers in order by what each is worth on average, highest first.",
+      "items": [
+        "A sure $4",
+        "A 50% chance at $10",
+        "A 10% chance at $60",
+        "A 1% chance at $300"
+      ],
+      "answer": [2, 1, 0, 3],
+      "hints": [
+        "Price each offer: the prize times its chance.",
+        "A 50% chance at $10 is worth $5 on average.",
+        "In the order listed, they're worth $4, $5, $6 and $3."
+      ],
+      "explanation": "10% at $60 is worth $6, 50% at $10 is worth $5, the sure thing $4, and 1% at $300 just $3. The biggest prize is worth the least, because its chance is so small."
+    }
+  ],
+  "star": {
+    "id": "ai-losing-plays",
+    "kind": "spot",
+    "intro": "An AI assistant checks whether a $5 game is worth playing. Tap the step where it first goes wrong.",
+    "steps": [
+      "Each play costs $5, and 1 time in 4 it wins $16.",
+      "When you win, you're up $16 − $5 = $11.",
+      "So on average a play earns 1/4 × $11 = $2.75.",
+      "That's more than $0, so the game pays off over time."
+    ],
+    "answer": 2,
+    "hints": [
+      "Steps 1 and 2 check out. What does step 3 leave out?",
+      "What happens on the 3 plays in 4 that don't win?",
+      "Those plays lose $5 each, and they count in the average too."
+    ],
+    "explanation": "Step 3 leaves out the losing plays: 3 times in 4 you're down $5. On average a play makes 1/4 × $11 − 3/4 × $5 = −$1, so the game loses money over time and step 4 falls with it."
+  }
+}
