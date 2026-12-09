@@ -142,9 +142,9 @@ describe("checkDays", () => {
       expect(one((d) => (d.idea = ["a", "b", "c", "d"]))).toEqual([]);
     });
 
-    it("keeps core tasks to choice and number", () => {
+    it("keeps the bonus kind out of the core tasks", () => {
       expect(one((d) => (d.tasks[0] = { ...d.star, id: "one-task-1" }))).toEqual([
-        '001-one.json: tasks[0]: kind "spot" is not allowed here; use one of: choice, number',
+        '001-one.json: tasks[0]: kind "spot" is not allowed here; use one of: choice, number, order, multi, sort, match',
       ]);
     });
 
@@ -268,7 +268,112 @@ describe("checkDays", () => {
   });
 });
 
+/** A task of `kind` to drop into tasks[0], with `extra` fields. */
+const task = (kind: string, extra: Json): Json => ({ id: "one-task-1", kind, prompt: "Which?", hints: ["a", "b", "c"], explanation: "Because.", ...extra });
+const orderTask = (extra: Json = {}) => task("order", { items: ["a", "b", "c"], answer: [2, 0, 1], ...extra });
+const multiTask = (extra: Json = {}) => task("multi", { choices: ["a", "b", "c", "d"], answer: [0, 2], ...extra });
+const sortTask = (extra: Json = {}) => task("sort", { groups: ["Yes", "No"], items: ["a", "b", "c"], answer: [0, 1, 1], ...extra });
+const matchTask = (extra: Json = {}) => task("match", { left: ["a", "b", "c"], right: ["x", "y", "z"], answer: [1, 2, 0], ...extra });
+const bars = (extra: Json = {}): Json => ({ kind: "bars", title: "Scores", bars: [{ label: "A", value: 50 }, { label: "B", value: 80 }], ...extra });
+const line = (extra: Json = {}): Json => ({ kind: "line", title: "Price", points: [{ label: "2024", value: 10 }, { label: "2025", value: 12 }], ...extra });
+const dots = (extra: Json = {}): Json => ({ kind: "dots", title: "100 people", total: 100, groups: [{ label: "Sick", count: 1 }, { label: "False alarm", count: 10 }], ...extra });
+
+describe("checkDays: multi-part tasks", () => {
+  it("accepts order, pick-all, sort and match tasks", () => {
+    for (const t of [orderTask(), multiTask(), sortTask(), matchTask()]) expect(one((d) => (d.tasks[0] = t))).toEqual([]);
+  });
+
+  it("wants an order to place every item exactly once", () => {
+    const message = "001-one.json: tasks[0].answer: must list each of the 3 items once, from first to last (0–2 in some order)";
+    expect(one((d) => (d.tasks[0] = orderTask({ answer: [0, 0, 1] })))).toEqual([message]);
+    expect(one((d) => (d.tasks[0] = orderTask({ answer: [0, 1] })))).toEqual([message]);
+    expect(one((d) => (d.tasks[0] = orderTask({ answer: [0, 1, 3] })))).toEqual([message]);
+  });
+
+  it("checks the right choices of a pick-all task against the choices", () => {
+    expect(one((d) => (d.tasks[0] = multiTask({ answer: [0, 4] })))).toEqual([
+      "001-one.json: tasks[0].answer: 4 is out of range: 4 choices, so 0–3 (counting from 0)",
+    ]);
+  });
+
+  it("wants the right choices of a pick-all task in ascending order, without repeats", () => {
+    expect(one((d) => (d.tasks[0] = multiTask({ answer: [2, 0] })))).toEqual([
+      "001-one.json: tasks[0].answer: list the right choices in ascending order, e.g. [0, 2]",
+    ]);
+    expect(one((d) => (d.tasks[0] = multiTask({ answer: [0, 0] })))[0]).toMatch(/^001-one\.json: tasks\[0\]\.answer: /);
+  });
+
+  it("wants a group for every item of a sort task, and only groups 0 and 1", () => {
+    expect(one((d) => (d.tasks[0] = sortTask({ answer: [0, 1] })))).toEqual([
+      "001-one.json: tasks[0].answer: must give a group (0 or 1) for each of the 3 items, has 2",
+    ]);
+    expect(one((d) => (d.tasks[0] = sortTask({ answer: [0, 1, 2] })))).toEqual([
+      "001-one.json: tasks[0].answer[2]: 2 is not allowed; use one of: 0, 1",
+    ]);
+  });
+
+  it("wants exactly two groups in a sort task", () => {
+    expect(one((d) => (d.tasks[0] = sortTask({ groups: ["Yes", "No", "Maybe"] })))).toEqual([
+      "001-one.json: tasks[0].groups: must have exactly 2 items, has 3",
+    ]);
+  });
+
+  it("wants as many right items as left ones in a match task", () => {
+    expect(one((d) => (d.tasks[0] = matchTask({ right: ["x", "y", "z", "w"] })))).toEqual([
+      "001-one.json: tasks[0].right: must have as many items as left (3), has 4",
+    ]);
+  });
+
+  it("wants every left item of a match task paired with a different right item", () => {
+    expect(one((d) => (d.tasks[0] = matchTask({ answer: [1, 1, 0] })))).toEqual([
+      "001-one.json: tasks[0].answer: must pair each of the 3 left items with a different right item (0–2 in some order)",
+    ]);
+  });
+});
+
+describe("checkDays: visuals", () => {
+  it("accepts a bar chart, a line chart and an icon array on a core task", () => {
+    for (const visual of [bars(), line(), bars({ from: 40, suffix: "%" }), line({ prefix: "$" }), dots()])
+      expect(one((d) => (d.tasks[0].visual = visual))).toEqual([]);
+  });
+
+  it("keeps the bonus free of visuals", () => {
+    expect(one((d) => (d.star.visual = bars()))).toEqual(['001-one.json: star: unknown field "visual"']);
+  });
+
+  it("names the visual kinds it knows", () => {
+    expect(one((d) => (d.tasks[0].visual = { kind: "pie", title: "Pie" }))).toEqual([
+      '001-one.json: tasks[0].visual: kind "pie" is not allowed here; use one of: bars, line, dots',
+    ]);
+  });
+
+  it("wants the value axis to start below every value", () => {
+    expect(one((d) => (d.tasks[0].visual = bars({ from: 50 })))).toEqual([
+      "001-one.json: tasks[0].visual.from: must be below every value; the lowest is 50",
+    ]);
+    expect(one((d) => (d.tasks[0].visual = line({ from: 11 })))).toEqual([
+      "001-one.json: tasks[0].visual.from: must be below every value; the lowest is 10",
+    ]);
+    expect(one((d) => (d.tasks[0].visual = bars({ bars: [{ label: "A", value: -5 }, { label: "B", value: 5 }] })))).toEqual([
+      "001-one.json: tasks[0].visual.from: must be below every value; the lowest is -5",
+    ]);
+  });
+
+  it("wants the groups of an icon array to fit in it", () => {
+    expect(one((d) => (d.tasks[0].visual = dots({ total: 10 })))).toEqual([
+      "001-one.json: tasks[0].visual.groups: 11 dots in groups, but the grid has 10",
+    ]);
+  });
+});
+
 describe("schema", () => {
+  it("knows the same task kinds as the app", async () => {
+    const { MAX_TRIES } = await import("@/lib/answers");
+    const kindOf = (ref: string) => schema.definitions[ref.split("/").pop()!].properties.kind.const;
+    const core = schema.properties.tasks.items.oneOf.map((s: Json) => kindOf(s.$ref));
+    expect([...core, kindOf(schema.properties.star.$ref)].sort()).toEqual(Object.keys(MAX_TRIES).sort());
+  });
+
   it("lists the same topics as the app", async () => {
     const { TOPIC_LABEL } = await import("@/content/days");
     expect([...schema.properties.topic.enum].sort()).toEqual(Object.keys(TOPIC_LABEL).sort());

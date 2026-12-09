@@ -1,4 +1,4 @@
-import { MAX_TRIES, isRight } from "./answers";
+import { MAX_TRIES, isRight, rightParts, sameAnswer } from "./answers";
 import type { Answer, Outcome, Task } from "./types";
 
 /** One task in play: the answer on screen, the tries and hints used so far, and the outcome once it is decided. */
@@ -23,7 +23,8 @@ export const START: Attempt = { answer: null, wrong: [], hints: 0, nudge: false,
 
 /** True when the answer on screen can be checked: there is one, it is new, and the task is still in play. */
 export function canCheck(state: Attempt): boolean {
-  return state.result === null && state.answer !== null && !state.wrong.includes(state.answer);
+  const { answer } = state;
+  return state.result === null && answer !== null && !state.wrong.some((w) => sameAnswer(w, answer));
 }
 
 function check(task: Task, state: Attempt): Attempt {
@@ -49,11 +50,25 @@ export function attempt(task: Task, state: Attempt, event: AttemptEvent): Attemp
   }
 }
 
+/** First words after a wrong check: order, sort and match say how many parts are already right. */
+const MISS: Record<Task["kind"], (right: number, of: number) => string> = {
+  choice: () => "Not that one.",
+  number: () => "Not that one.",
+  spot: () => "Not that one.",
+  multi: () => "Not quite.",
+  order: (right, of) => `Not quite: ${right} of ${of} in the right place.`,
+  sort: (right, of) => `Not quite: ${right} of ${of} in the right group.`,
+  match: (right, of) => `Not quite: ${right} of ${of} pairs right.`,
+};
+
 /** The line shown after a wrong check, with the tries left; null when there is nothing to say. */
 export function nudgeText(task: Task, state: Attempt): string | null {
   if (!state.nudge || state.result) return null;
+  const last = state.wrong.at(-1);
+  const parts = Array.isArray(task.answer) ? task.answer.length : 0;
+  const right = Array.isArray(task.answer) && Array.isArray(last) ? rightParts(task.answer, last) : 0;
   const left = MAX_TRIES[task.kind] - state.wrong.length;
-  return left === 1 ? "Not that one. Last try." : `Not that one. ${left} tries left.`;
+  return `${MISS[task.kind](right, parts)} ${left === 1 ? "Last try." : `${left} tries left.`}`;
 }
 
 /** How one option of a pick-one task looks: picked, crossed out after a wrong try, or revealed as the answer. */

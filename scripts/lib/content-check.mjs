@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import Ajv from "ajv";
 import { evaluate } from "./calc.mjs";
 import { fieldPath, schemaMessage } from "./schema-messages.mjs";
+import { checkTask } from "./task-checks.mjs";
 
 /** The JSON Schema of a day file, content/day.schema.json. */
 export const schema = JSON.parse(readFileSync(new URL("../../content/day.schema.json", import.meta.url), "utf8"));
@@ -46,13 +47,6 @@ function claim(seen, id, file) {
   return first;
 }
 
-function checkAnswerRange(task, at, report) {
-  const options = task.kind === "choice" ? task.choices : task.kind === "spot" ? task.steps : null;
-  if (!options || task.answer < options.length) return;
-  const what = task.kind === "choice" ? "choices" : "steps";
-  report(`${at}.answer`, `${task.answer} is out of range: ${options.length} ${what}, so 0–${options.length - 1} (counting from 0)`);
-}
-
 function checkCalc(task, at, report) {
   let value;
   try {
@@ -93,7 +87,7 @@ export function checkDays(files) {
       counts.tasks++;
       const taskOwner = claim(seen.tasks, task.id, name);
       if (taskOwner) report(`${at}.id`, `task id "${task.id}" is already used in ${taskOwner}`);
-      checkAnswerRange(task, at, report);
+      checkTask(task, at, report);
       if (task.kind === "number" && task.calc !== undefined) {
         counts.calcs++;
         checkCalc(task, at, report);

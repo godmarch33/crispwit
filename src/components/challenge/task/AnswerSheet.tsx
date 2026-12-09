@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
+import { answerLines, type AnswerLine } from "@/lib/reveal";
 import type { Outcome, Task } from "@/lib/types";
 import { Tile } from "../Tiles";
-import { KEYS } from "./ChoiceInput";
 
 const SHEET = {
   solved: { bg: "bg-win-soft", title: "You solved it on your own." },
@@ -9,23 +9,35 @@ const SHEET = {
   missed: { bg: "bg-missed-soft", title: "Here's how it works." },
 } as const;
 
-/** The right answer, drawn like the option it belongs to. */
+/** The letter or number of an answer line, drawn like the option's own mark. */
+function Mark({ line }: { line: AnswerLine }) {
+  if (!line.key) return null;
+  return (
+    <span aria-hidden className={`mt-px grid size-6 flex-none place-items-center bg-ink text-[13px] font-bold text-bg ${line.round ? "rounded-full" : "rounded-md"}`}>
+      {line.key}
+    </span>
+  );
+}
+
+/** The right answer, drawn like the options it comes from: one line, or a list for multi-part answers. */
 function Answer({ task }: { task: Task }) {
-  const [key, text, round] =
-    task.kind === "number"
-      ? [null, `${task.prefix ?? ""}${task.answer.toLocaleString("en-US")} ${task.suffix ?? ""}`.trim(), false]
-      : task.kind === "choice"
-        ? [KEYS[task.answer], task.choices[task.answer], false]
-        : [String(task.answer + 1), task.steps[task.answer], true];
+  const lines = answerLines(task);
+  if (lines.length > 1)
+    return (
+      <ol aria-label="Answer" className="mt-4 rounded-xl bg-surface px-3.5 py-1">
+        {lines.map((line, i) => (
+          <li key={i} className={`flex items-start gap-3.5 py-2.5 ${i > 0 ? "border-t border-border" : ""}`}>
+            <Mark line={line} />
+            <span className="text-[16px] font-semibold leading-snug">{line.text}</span>
+          </li>
+        ))}
+      </ol>
+    );
   return (
     <p className="mt-4 flex items-start gap-3.5 rounded-xl bg-surface px-3.5 py-3">
       <span className="sr-only">Answer: </span>
-      {key && (
-        <span aria-hidden className={`mt-px grid size-6 flex-none place-items-center bg-ink text-[13px] font-bold text-bg ${round ? "rounded-full" : "rounded-md"}`}>
-          {key}
-        </span>
-      )}
-      <span className={task.kind === "spot" ? "text-[16px] leading-snug" : "text-[17px] font-semibold"}>{text}</span>
+      <Mark line={lines[0]} />
+      <span className={task.kind === "spot" ? "text-[16px] leading-snug" : "text-[17px] font-semibold"}>{lines[0].text}</span>
     </p>
   );
 }
