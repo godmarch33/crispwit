@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Crispwit landing page sample task",
+  "description": "The one task a visitor can try right on the landing page (`/`), before the quiz. A pick-one task: one tap, no keyboard. Written as in a day file. Checked by `npm run content:check`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "task": {
+      "description": "A choice task. Its id is unique across all content, days and quiz included.",
+      "$ref": "./day.schema.json#/definitions/choiceTask"
+    }
+  }
+}

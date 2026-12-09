@@ -17,7 +17,8 @@ export function ChoiceInput({ task, attempt, onAnswer }: { task: ChoiceTask; att
               ? CARD_PICKED
               : CARD_IDLE;
         return (
-          <li key={i}>
+          // The group is a radiogroup, not a list, so its items are only layout.
+          <li key={i} role="none">
             <button
               type="button"
               role="radio"

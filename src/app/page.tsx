@@ -1,20 +1,36 @@
-import Link from "next/link";
-import { Wordmark } from "@/components/Wordmark";
+import type { Metadata } from "next";
+import { Faq } from "@/components/landing/Faq";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Pricing } from "@/components/landing/Pricing";
+import { SampleChallenge } from "@/components/landing/SampleChallenge";
+import { SiteFooter } from "@/components/landing/SiteFooter";
+import { LANDING_TASK } from "@/content/landing";
 
+const TITLE = "Crispwit: a daily five-minute thinking challenge";
+const DESCRIPTION = "Money, odds, data and AI: a short idea, three challenges and a bonus. You solve them yourself, so the win is yours.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  // The image comes from opengraph-image.tsx next to this page.
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: "Crispwit", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+/** The landing page: the promise, a task to try, how a day works, prices and answers, then Get started. */
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-6 py-16">
-      <Wordmark className="text-5xl" />
-      <h1 className="text-3xl font-bold leading-tight">Five minutes. One sharp win.</h1>
-      <p className="text-ink-muted text-lg">
-        A daily thinking challenge on money, odds, data and AI. Solve it yourself and keep your week on track.
-      </p>
-      <Link href="/today" className="grid h-12 place-items-center rounded-xl bg-primary px-6 font-semibold text-on-primary">
-        Try today&apos;s challenge
-      </Link>
-      <Link href="/design" className="text-sm text-primary-text underline underline-offset-4">
-        Design tokens
-      </Link>
-    </main>
+    <>
+      <main className="flex flex-1 flex-col">
+        <Hero />
+        <SampleChallenge task={LANDING_TASK} />
+        <HowItWorks />
+        <Pricing />
+        <Faq />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

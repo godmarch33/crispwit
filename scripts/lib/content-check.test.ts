@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkDays, checkQuiz, schema } from "./content-check.mjs";
+import { checkDays, checkLanding, checkQuiz, schema } from "./content-check.mjs";
 
 type File = { name: string; text: string };
 type Problem = { file: string | null; at: string; message: string };
@@ -413,7 +413,16 @@ describe("checkQuiz", () => {
   });
 
   it("accepts two core tasks and counts them", () => {
-    expect(checkQuiz({ name: QUIZ_FILE, text: JSON.stringify(quiz()) }, noIds)).toEqual({ problems: [], tasks: 2, calcs: 1 });
+    expect(checkQuiz({ name: QUIZ_FILE, text: JSON.stringify(quiz()) }, noIds)).toMatchObject({ problems: [], tasks: 2, calcs: 1 });
+  });
+
+  it("returns the task ids seen so far, its own added, for the next file's check", () => {
+    const { taskIds } = checkQuiz({ name: QUIZ_FILE, text: JSON.stringify(quiz()) }, new Map([["a-1", "001-a.json"]]));
+    expect([...taskIds]).toEqual([
+      ["a-1", "001-a.json"],
+      ["quiz-1", QUIZ_FILE],
+      ["quiz-2", QUIZ_FILE],
+    ]);
   });
 
   it("allows the $schema pointer", () => {
@@ -463,6 +472,65 @@ describe("checkQuiz", () => {
   it("reports broken JSON with its position", () => {
     const [p] = checkQuiz({ name: QUIZ_FILE, text: '{ "tasks": [], }' }, noIds).problems;
     expect(p.file).toBe(QUIZ_FILE);
+    expect(p.message).toMatch(/^not valid JSON: .*position/);
+  });
+});
+
+describe("checkLanding", () => {
+  const LANDING_FILE = "landing.json";
+  /** A valid landing file: the template day's first task, a choice. */
+  function landing(change?: (l: Json) => void): Json {
+    const l: Json = { task: { ...structuredClone(TEMPLATE.tasks[0]), id: "landing-1" } };
+    change?.(l);
+    return l;
+  }
+  const noIds = new Map<string, string>();
+  const landingMessages = (l: Json, taskIds = noIds) =>
+    checkLanding({ name: LANDING_FILE, text: JSON.stringify(l) }, taskIds).problems.map(
+      (p: Problem) => `${p.file}: ${p.at ? `${p.at}: ` : ""}${p.message}`,
+    );
+
+  it("finds no problems in content/landing.json, its id unique across the days and the quiz", () => {
+    const read = (name: string) => readFileSync(new URL(`../../content/${name}`, import.meta.url), "utf8");
+    const quizIds = checkQuiz({ name: "quiz.json", text: read("quiz.json") }, checkDays(realFiles()).taskIds).taskIds;
+    const result = checkLanding({ name: LANDING_FILE, text: read(LANDING_FILE) }, quizIds);
+    expect(result.problems).toEqual([]);
+    expect(result.tasks).toBe(1);
+  });
+
+  it("accepts one choice task and counts it", () => {
+    expect(checkLanding({ name: LANDING_FILE, text: JSON.stringify(landing()) }, noIds)).toMatchObject({ problems: [], tasks: 1, calcs: 0 });
+  });
+
+  it("allows the $schema pointer", () => {
+    expect(landingMessages(landing((l) => (l.$schema = "./landing.schema.json")))).toEqual([]);
+  });
+
+  it("wants a choice task: one tap, no keyboard, on a page people scroll", () => {
+    expect(landingMessages(landing((l) => (l.task = { ...TEMPLATE.tasks[1], id: "landing-1" })))).toContain(
+      'landing.json: task.kind: must be "choice", got "number"',
+    );
+  });
+
+  it("rejects unknown fields", () => {
+    expect(landingMessages(landing((l) => (l.tasks = [])))).toEqual(['landing.json: unknown field "tasks"']);
+  });
+
+  it("rejects a task id the days or the quiz already use, naming the file", () => {
+    expect(landingMessages(landing(), new Map([["landing-1", "quiz.json"]]))).toEqual([
+      'landing.json: task.id: task id "landing-1" is already used in quiz.json',
+    ]);
+  });
+
+  it("checks the answer against the choices", () => {
+    expect(landingMessages(landing((l) => (l.task.answer = 9)))).toEqual([
+      "landing.json: task.answer: 9 is out of range: 4 choices, so 0–3 (counting from 0)",
+    ]);
+  });
+
+  it("reports broken JSON with its position", () => {
+    const [p] = checkLanding({ name: LANDING_FILE, text: '{ "task": {}, }' }, noIds).problems;
+    expect(p.file).toBe(LANDING_FILE);
     expect(p.message).toMatch(/^not valid JSON: .*position/);
   });
 });
