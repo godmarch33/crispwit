@@ -96,8 +96,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       const openHint = page.getByRole("button", { name: /^(Get a hint|Another hint)/ });
       for (let opened = 0; opened < t2.hints.length; opened++) await openHint.click();
       await expect(page.getByRole("button", { name: "That's every hint" })).toBeVisible();
-      // The player scrolls down to read the last hint above the pinned buttons.
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      // A taller screen shows every hint above the pinned buttons. Scrolling instead made the
+      // footer text land on a timing-dependent sub-pixel, so the screenshot was flaky under load.
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: page.viewportSize()!.width, height });
       await screen(page, "task-hints");
     });
 
