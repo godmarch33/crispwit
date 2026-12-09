@@ -21,6 +21,8 @@ export type DayRecord = {
 /** Everything stored for one player: the day they started and a record per played date. */
 export type Progress = { v: 1; start: DateKey; days: Record<DateKey, DayRecord> };
 
+/** The localStorage item that holds the progress. Its name is public (any visitor sees it in devtools). */
+// deepcode ignore HardcodedNonCryptoSecret: a localStorage item name, not a secret (docs/security.md)
 const KEY = "crispwit:progress:v1";
 /** Puzzle numbers on the share card count from this date, like “Wordle #1234”. */
 const EPOCH: DateKey = "2026-12-01";
