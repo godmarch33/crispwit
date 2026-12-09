@@ -211,6 +211,9 @@ jobs:
     timeout-minutes: 10
     # SNYK_TOKEN lives in this environment (docs/security.md). Without it the job passes with a warning.
     environment: security-scan
+    env:
+      # The Snyk org for this repo. Without --org the CLI uses the account's preferred org, which is another project.
+      SNYK_ORG: godmarch33
     steps:
       - name: Check the Snyk token
         id: token
@@ -235,17 +238,17 @@ jobs:
         if: ${{ steps.token.outputs.present == 'true' }}
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk test --severity-threshold=high
+        run: snyk test --org="$SNYK_ORG" --severity-threshold=high
       - name: Code analysis (high fails)
         if: ${{ steps.token.outputs.present == 'true' }}
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk code test --severity-threshold=high
+        run: snyk code test --org="$SNYK_ORG" --severity-threshold=high
       - name: Monitor main for newly disclosed vulnerabilities
         if: ${{ steps.token.outputs.present == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: snyk monitor --project-name=crispwit
+        run: snyk monitor --org="$SNYK_ORG" --project-name=crispwit
 
   docs:
     name: API docs

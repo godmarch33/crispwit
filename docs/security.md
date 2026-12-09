@@ -66,8 +66,8 @@ title: Безопасность
 
 Без токена job Snyk проходит с предупреждением «Snyk did not run», остальные проверки работают.
 
-1. Войти на [snyk.io](https://snyk.io) через GitHub; в настройках организации включить **Snyk Code** (для `snyk code test`).
-2. Создать токен: лучше сервисный аккаунт (Settings → Service accounts) или личный (Account settings → Auth Token).
+1. Войти на [snyk.io](https://snyk.io) через GitHub. Организация проекта — `godmarch33`: CI передаёт её флагом `--org` (`SNYK_ORG` в `ci.yml`), потому что «Preferred Organization» аккаунта — другой проект, и без флага `snyk monitor` положил бы crispwit туда. **Snyk Code** в организации `godmarch33` включён 2026-12-09 (Settings → Snyk Code).
+2. Создать токен: лучше Personal Access Token со сроком действия (Account settings → Personal Access Tokens) или личный API-токен (Account settings → General → Auth Token). Токен со сроком нужно перевыпускать до истечения.
 3. Положить токен в GitHub Environment `security-scan` (окружение создаётся первым прогоном CI или вручную в Settings → Environments):
    ```bash
    gh secret set SNYK_TOKEN --env security-scan -R godmarch33/crispwit

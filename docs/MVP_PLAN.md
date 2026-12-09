@@ -260,7 +260,7 @@
 - [ ] **O8** 👤 Нанять редактора — носителя английского из США (`C5`).
 - [ ] **O9** 👤 Ревью и слияние PR после каждой сессии агента.
 - [ ] **O10** 👤 Рекламный бюджет $2–3 тыс. и решение на 14-й день.
-- [ ] **O11** 👤 **Snyk:** войти через GitHub, включить Snyk Code, положить токен в GitHub Environment `security-scan` (`gh secret set SNYK_TOKEN --env security-scan`; команда спросит значение сама). До этого job Snyk в CI проходит с предупреждением. Шаги — `docs/security.md`.
+- [ ] **O11** 👤 **Snyk:** положить токен в GitHub Environment `security-scan` (`gh secret set SNYK_TOKEN --env security-scan`; команда спросит значение сама). До этого job Snyk в CI проходит с предупреждением. Шаги — `docs/security.md`. Сделано 2026-12-09: Snyk Code включён в организации `godmarch33`, CI передаёт `--org=godmarch33`.
 
 ---
 
