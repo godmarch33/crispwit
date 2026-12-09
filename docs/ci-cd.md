@@ -130,7 +130,7 @@ docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после 
 
 ## Что дальше
 
-- **L2:** деплой на Vercel. Preview на каждый PR, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`.
+- **L2:** деплой на Vercel, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`. Превью каждого PR уже есть: Netlify Deploy Preview, вне GitHub Actions (`docs/environments.md`).
 - **L1:** e2e-тесты квиза, оплаты и входа появятся вместе с этими экранами (Q2, Q4, D2). Пороги покрытия поднимаются по мере роста тестов.
 - **Обновление окружения:** снять схему TypeScript 6 + 7, когда инструменты поддержат TypeScript 7 (раздел «Node и TypeScript»). Node 24 с 20 октября 2026 в режиме Maintenance LTS, Active LTS — Node 26. Переход на Node 26 — по решению основателя: `.nvmrc`, `engines.node` и `@types/node` меняются вместе, их сверяет `scripts/toolchain.test.ts`. Playwright обновляется вручную вместе с образом (`docs/testing.md`).
 - **typedoc:** после релиза с minimatch 11 снять `overrides.typedoc` и `patches/typedoc+0.28.20.patch` (`docs/security.md`).
