@@ -35,11 +35,14 @@ jobs:
   ci:
     needs: version
     uses: ./.github/workflows/ci.yml
+    # A called workflow gets no more than this. packages: write covers CI's test-image job, which is
+    # skipped for tags but still checked against these permissions when the workflow loads.
     permissions:
       contents: read
       id-token: write
       attestations: write
       security-events: write
+      packages: write
 
   publish:
     name: Publish GitHub Release

@@ -22,8 +22,8 @@ describe("toolchain", () => {
     expect(engines?.node).toBe(`${runtimeMajor}.x`);
   });
 
-  it("runs the dev container on the Node major that CI runs", () => {
-    const dockerfile = readFileSync(join(ROOT, "docker", "dev", "Dockerfile"), "utf8");
+  it.each(["dev", "server"])("runs the %s container on the Node major that CI runs", (container) => {
+    const dockerfile = readFileSync(join(ROOT, "docker", container, "Dockerfile"), "utf8");
     const image = /^FROM node:(\S+)/m.exec(dockerfile)?.[1] ?? "";
 
     expect(majorOf(image)).toBe(runtimeMajor);
