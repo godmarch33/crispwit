@@ -13,7 +13,7 @@ export type TaskBase = {
 export type ChartValue = { label: string; value: number };
 
 /** How a chart writes its values, e.g. "$1,200" or "40%", and where its value axis starts. */
-type ChartScale = {
+export type ChartScale = {
   /** Value at the bottom of the axis; 0 unless the chart is meant to mislead. Below every value. */
   from?: number;
   prefix?: string;
@@ -31,7 +31,7 @@ export type DotGrid = { kind: "dots"; title: string; total: number; groups: { la
 export type Visual = BarChart | LineChart | DotGrid;
 
 /** Fields of a core task: the question, and optionally a chart that goes with it. */
-type Question = TaskBase & { prompt: string; visual?: Visual };
+export type Question = TaskBase & { prompt: string; visual?: Visual };
 
 /** Pick one of the `choices`; `answer` is the index of the right one. */
 export type ChoiceTask = Question & { kind: "choice"; choices: string[]; answer: number };
@@ -61,8 +61,6 @@ export type SpotTask = TaskBase & { kind: "spot"; intro: string; steps: string[]
 export type CoreTask = ChoiceTask | NumberTask | OrderTask | MultiTask | SortTask | MatchTask;
 /** Any task the player can be given. */
 export type Task = CoreTask | SpotTask;
-/** Tasks whose answer has several parts, checked part by part. */
-export type MultiPartTask = OrderTask | MultiTask | SortTask | MatchTask;
 
 /**
  * A checkable answer: the picked option or step, or the typed number, for single answers;

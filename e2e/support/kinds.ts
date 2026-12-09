@@ -1,12 +1,15 @@
 import type { Page } from "@playwright/test";
 import { addDays, type DateKey } from "@/lib/dates";
 import type { Progress } from "@/lib/progress";
-import type { CoreTask, MultiPartTask, Visual } from "@/lib/types";
+import type { CoreTask, MatchTask, MultiTask, OrderTask, SortTask, Visual } from "@/lib/types";
 import { DAYS } from "./content";
 import { seedProgress } from "./player";
 
 /** The day the tests play on (No. 9), as in the other specs. */
 export const TODAY: DateKey = "2026-12-09";
+
+/** Core tasks whose answer has several parts. */
+type MultiPartTask = OrderTask | MultiTask | SortTask | MatchTask;
 
 /** Core task kinds whose answer has several parts. */
 export const MULTI_PART_KINDS: MultiPartTask["kind"][] = ["order", "multi", "sort", "match"];
