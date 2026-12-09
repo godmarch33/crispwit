@@ -1,0 +1,30 @@
+# Dev environment (docs/environments.md): `make up`, then http://localhost:3000.
+# The repository is mounted into the container: edits reload the page, and node_modules stays on the host
+# for the editor. Services the app comes to need (a database, a mail catcher) are added here, in the same
+# branch as the code that needs them.
+name: crispwit
+
+services:
+  app:
+    build: docker/dev
+    image: crispwit-dev
+    # Runs as the host user (the Makefile passes UID and GID), so files it writes in the repository stay yours.
+    user: "${UID:-1000}:${GID:-1000}"
+    init: true
+    volumes:
+      - .:/app
+    # Installs dependencies when package-lock.json changed, then starts the dev server.
+    entrypoint: ["bash", "scripts/dev-container.sh"]
+    command: ["npm", "run", "dev"]
+    ports:
+      - "3000:3000"
+    environment:
+      # Extra hosts for the dev server, comma-separated: the computer's Wi-Fi address for a phone.
+      ALLOWED_DEV_ORIGINS: ${ALLOWED_DEV_ORIGINS:-}
+    # `make up` waits until the home page renders. Afterwards it checks rarely: each check is a line in the logs.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10m
+      # The first start installs dependencies.
+      start_period: 5m
+      start_interval: 2s

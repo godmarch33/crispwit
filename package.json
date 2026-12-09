@@ -8,6 +8,7 @@
   "scripts": {
     "postinstall": "patch-package",
     "dev": "next dev",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build",
     "prebuild": "npm run content:check",
     "build": "next build",
     "postbuild": "cp -R public .next/standalone/ && cp -R .next/static .next/standalone/.next/",
