@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, fromKey, longDate, toKey, weekOf } from "./dates";
+import { addDays, daysBetween, fromKey, fullDate, longDate, toKey, weekOf } from "./dates";
 
 describe("dates", () => {
   it("runs in a US time zone with daylight saving time", () => {
@@ -54,5 +54,10 @@ describe("dates", () => {
 
   it("longDate reads like the Today header", () => {
     expect(longDate("2026-12-09")).toBe("Wednesday, Dec 9");
+  });
+
+  it("fullDate reads like a date in a policy, year included", () => {
+    expect(fullDate("2026-12-09")).toBe("December 9, 2026");
+    expect(fullDate("2027-03-14")).toBe("March 14, 2027");
   });
 });
