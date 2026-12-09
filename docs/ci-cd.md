@@ -104,13 +104,13 @@ PORT=3000 node crispwit/server.js
 - **Docs on Pages запускается только для доверенных прогонов:** успешный CI после push в `main`, не pull request.
 - **Секреты — только в GitHub Environments.** Сейчас один: `SNYK_TOKEN` в окружении `security-scan` (без одобрения, токен только читает; настройка в `docs/security.md`). Ключи Vercel и Supabase появятся в L2 и D1, для production — с обязательным одобрением.
 - **Проверки уязвимостей:** CodeQL (`security-extended`), Semgrep OWASP Top 10, ZAP baseline, Snyk, dependency review в PR, `npm audit` на каждом прогоне. Карта по OWASP Top 10:2025 — в `docs/security.md`.
-- **Docker-образы закреплены по digest:** Playwright, ZAP, Semgrep, actionlint. Обновляются вручную (`docs/testing.md`, `docs/security.md`).
+- **Docker-образы закреплены по digest:** Playwright, ZAP, Semgrep, actionlint, Node для dev-среды (`docker/dev/Dockerfile`, `docs/environments.md`). Обновляются вручную (`docs/testing.md`, `docs/security.md`).
 - **Карантин обновлений:** Dependabot предлагает версию не раньше чем через 7 дней после выхода (`cooldown`).
 
 ## Те же проверки локально
 
 ```bash
-npm run lint && npm run typecheck && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
+npm run check                                           # lint, typecheck, test:coverage, tokens:check, content:check, docs, build (в Docker: make check)
 npm run package                                         # dist/crispwit-*.tar.gz
 npm run e2e                                             # e2e против сборки (Playwright сам запустит npm start)
 npm run visual                                          # пиксельные тесты в закреплённом образе Playwright

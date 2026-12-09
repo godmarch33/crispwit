@@ -62,6 +62,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - ключи сервисов — только в переменных окружения;
   - в репозитории только `.env.example` без значений;
   - ключи не просить в чате.
+- **Dev-среда — Docker Compose** (`compose.yaml`, `docker/dev/Dockerfile`, ярлыки в `Makefile`, подробно — `docs/environments.md`). Всё, что нужно новому коду для локального запуска (сервис вроде базы, системный пакет, переменная окружения), добавляется в `compose.yaml` или `docker/dev/Dockerfile` в той же ветке, что и сам код, и проверяется через `make up` и `make check`. npm-пакеты контейнер ставит сам при старте. Образы закрепляются по digest.
 - Мобильная вёрстка в первую очередь: колонка `max-w-md`, кнопки высотой не меньше 44px, видимый фокус, `motion-safe:` для анимаций.
 - **Тесты** (подробно — `docs/testing.md`):
   - Vitest 5, файлы `*.test.ts` рядом с кодом, общие фикстуры в `src/test/fixtures.ts`; `npm test` — один прогон, `npm run test:watch` — в режиме наблюдения.
@@ -181,4 +182,5 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - `next.config.ts` — заголовки безопасности; `.zap/rules.tsv` — правила ZAP; `docs/security.md` — проверки безопасности и OWASP Top 10.
 - `docs/design/mvp-v2.png` — снимок макета дизайна v2 (Claude Design закрывается 14 декабря 2026).
 - `.github/` — workflows и Dependabot; `docs/ci-cd.md` — как устроены CI/CD; `scripts/package-artifact.sh` — упаковка артефакта в `dist/`; `typedoc.json` — документация в `docs-site/`.
+- `compose.yaml`, `docker/dev/`, `Makefile`, `scripts/dev-container.sh` — dev-среда в Docker (`make up`); `netlify.toml` — test-среда, превью каждого PR; `docs/environments.md` — обе среды.
 - `docs/MVP_PLAN.md` — план; `docs/business-plan/` — бизнес-план и финмодель.

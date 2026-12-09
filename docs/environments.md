@@ -6,58 +6,87 @@ title: Окружения
 
 | Окружение | Где | Когда обновляется | Для чего |
 |---|---|---|---|
-| **dev** | на своём компьютере: `npm run dev`, http://localhost:3000 | при сохранении файла | разработка |
+| **dev** | Docker Compose на своём компьютере: `make up`, http://localhost:3000 | при сохранении файла | разработка |
 | **test** | Netlify Deploy Preview: `https://deploy-preview-<номер PR>--<проект>.netlify.app` | при каждом push в ветку открытого PR | проверить результат PR на телефоне до слияния |
 | **prod** | Vercel, crispwit.com | после слияния в `main` | пользователи; появится в задаче L2 |
 
 Ключей сервисов пока нет ни в одном окружении. Они появятся с D1 (Supabase). Правило такое: dev хранит ключи в `.env.local`, test — в переменных Netlify только с тестовыми ключами, prod — в Vercel. Ключи не кладутся в репозиторий и не пишутся в чат.
 
-## Dev: запуск на своём компьютере
+## Dev: Docker Compose на своём компьютере
+
+Dev-среда описана в `compose.yaml` и запускается одной командой. Node и Python ставить на компьютер не нужно, они есть в образе.
 
 ### Что нужно
 
-- **Node 24.** Версия записана в `.nvmrc`. Проще всего поставить через [nvm](https://github.com/nvm-sh/nvm): `nvm install` в папке проекта ставит и включает нужную версию. npm 11 идёт вместе с Node 24.
-- **Git.**
-- **Python 3** — для `npm run tokens:check`.
-- **Docker** — только для пиксельных тестов (`npm run visual`) и сканов безопасности (`npm run scan:web`, `npm run scan:code`).
-- **Chromium для Playwright** — для `npm run e2e`, ставится один раз: `npx playwright install chromium`.
+- **Docker** с Compose v2: Docker Engine на Linux, Docker Desktop на macOS и Windows.
+- **make** и **Git.** На Linux и macOS они обычно уже стоят.
+- **Node 24** на компьютере нужен только для e2e и пиксельных тестов (`npm run e2e`, `npm run visual`): Playwright запускается с хоста. Проще всего поставить через [nvm](https://github.com/nvm-sh/nvm) командой `nvm install` в папке проекта, а Chromium для e2e — один раз через `npx playwright install chromium`.
 
 ### Первый запуск
 
 ```bash
 git clone https://github.com/godmarch33/crispwit.git
 cd crispwit
-nvm install     # Node из .nvmrc
-npm ci          # зависимости ровно по package-lock.json; postinstall накладывает патч typedoc
-npm run dev     # http://localhost:3000
+make up        # собирает образ, ставит зависимости, ждёт готовности сервера
 ```
 
-Страницы: `/` — главная, `/today` — задача дня, `/challenge` — прохождение, `/design` — токены палитры.
+Откройте http://localhost:3000. Первый запуск идёт 1–2 минуты (скачивается образ, ставятся зависимости), следующие — несколько секунд. Страницы: `/` — главная, `/today` — задача дня, `/challenge` — прохождение, `/design` — токены палитры. Код и контент (`content/days/*.json`) подхватываются без перезапуска.
 
-Код и контент (`content/days/*.json`) подхватываются без перезапуска. `npm run dev` показывает dev-режим: страницы компилируются по запросу, CSP разрешает `unsafe-eval`, React пишет предупреждения. Тесты проверяют не его, а сборку, поэтому перед PR смотрите и её:
+### Ярлыки
 
-```bash
-npm run build   # сначала content:check, затем standalone-сборка
-npm start       # http://localhost:3000, тот же сервер, что в артефакте CI
-```
+`make` без аргументов показывает список.
+
+| Команда | Что делает |
+|---|---|
+| `make up` | запускает dev-сервер в фоне и ждёт, пока он ответит: http://localhost:3000 |
+| `make down` | останавливает среду |
+| `make restart` | пересоздаёт контейнер: подхватывает новые зависимости и правки `compose.yaml` |
+| `make logs` | вывод dev-сервера (Ctrl+C выходит из просмотра, сервер работает дальше) |
+| `make sh` | оболочка в контейнере: `npm install <пакет>`, `npm run test:watch`, разовые скрипты |
+| `make check` | все проверки и production-сборка в контейнере (`npm run check`) |
+| `make start` | сборка как в CI и production-сервер на http://localhost:3001, рядом с dev; Ctrl+C останавливает |
+| `make build` | пересобирает образ после правки `docker/dev/Dockerfile` |
+
+### Как устроено
+
+- **Образ** `docker/dev/Dockerfile`: Node той же мажорной версии, что в `.nvmrc` (сверяет `scripts/toolchain.test.ts`), и Python для `tokens:check`. Базовый образ закреплён по digest.
+- **Код не копируется в образ:** репозиторий монтируется в `/app`. `node_modules` лежит в папке проекта на компьютере, поэтому редактор видит те же зависимости, что и контейнер.
+- **Зависимости ставятся при старте.** `scripts/dev-container.sh` сравнивает `package-lock.json` с последним установленным и при расхождении запускает `npm ci`. После `git pull` с новыми зависимостями достаточно `make restart`, пересобирать образ не нужно.
+- **Контейнер работает от вашего пользователя** (UID и GID передаёт `Makefile`), поэтому файлы, которые он пишет в проект, остаются вашими.
+- **`next dev` пишет в `.next/dev`,** а `next build` — в остальную `.next/`. Сборка на компьютере и в контейнере не мешает работающему dev-серверу.
+
+### Когда что-то добавляется
+
+Среда меняется в той же ветке, что и код, которому это нужно.
+
+- **npm-пакет:** `make sh`, затем `npm install <пакет>` (или `npm install -D`). Меняются `package.json` и `package-lock.json`; у остальных пакет поставится сам при `make restart`.
+- **Системная программа** (`apt`): строка в `docker/dev/Dockerfile`, затем `make build && make restart`.
+- **Сервис** (база, почтовый перехватчик): новый сервис в `compose.yaml`. Образ закрепляется по digest, данные хранятся в именованном томе, адреса и ключи для приложения задаются в `environment` сервиса `app`. Пароли сервисов, которые живут только внутри compose (например, локальной базы), можно писать в `compose.yaml`. Ключи внешних сервисов — только в `.env.local`, его Next читает и в контейнере.
+- **Новая версия Node:** `docker pull node:24-bookworm-slim && docker inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim`, поменять версию и digest в строке `FROM`, затем `make build && make restart`. Мажорная версия меняется вместе с `.nvmrc`, `engines.node` и `@types/node`.
+
+### Без Docker
+
+Всё работает и напрямую, на Node 24: `nvm install && npm ci && npm run dev`. Так же работают агенты: проверки из `CLAUDE.md` идут на хосте.
 
 ### Редактор
 
-`tsc` в проекте — TypeScript 7, а в `node_modules/typescript` лежит обёртка с API 6.0 для ESLint и typedoc. Редактор, который берёт TypeScript оттуда, не находит стандартную библиотеку и подчёркивает весь код: `Cannot find name 'Record'`, `An async function or method must return a 'Promise'`. Код при этом в порядке (`npm run typecheck` зелёный), нужно переключить редактор:
+`tsc` в проекте — TypeScript 7, а в `node_modules/typescript` лежит обёртка с API 6.0 для ESLint и typedoc. Редактор, который берёт TypeScript оттуда, не находит стандартную библиотеку и подчёркивает весь код: `Cannot find name 'Record'`, `An async function or method must return a 'Promise'`. Код при этом в порядке (`make check` зелёный), нужно переключить редактор:
 
 - **JetBrains (WebStorm, IDEA):** Settings → Languages & Frameworks → TypeScript → TypeScript: `node_modules/@typescript/old`.
 - **VS Code:** `"typescript.tsdk": "node_modules/@typescript/old/lib"` в `.vscode/settings.json` или расширение `TypeScriptTeam.native-preview` (TypeScript 7).
 
-Подробнее — в [CI/CD](ci-cd.md#node-и-typescript), раздел «Node и TypeScript».
+Пока контейнер выполняет `npm ci`, `node_modules` пересоздаётся, и редактор на несколько секунд может показать ошибки импорта. Подробнее о TypeScript — в [CI/CD](ci-cd.md#node-и-typescript), раздел «Node и TypeScript».
 
 ### Посмотреть с телефона в той же сети
 
 ```bash
-hostname -I               # Linux; на macOS: ipconfig getifaddr en0
-npm run dev -- -H <IP>    # на телефоне и на компьютере: http://<IP>:3000
+hostname -I                                 # Linux; на macOS: ipconfig getifaddr en0
+make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS=<IP> npm run dev
 ```
 
-- Без `-H` страница по IP не оживает: Next блокирует свои dev-ресурсы для чужих адресов и пишет в терминал `Blocked cross-origin request`. С `-H` адрес `localhost` перестаёт отвечать, на компьютере тоже открывайте `http://<IP>:3000`.
+На телефоне откройте `http://<IP>:3000`.
+
+- Без `ALLOWED_DEV_ORIGINS` страница по IP не оживает: Next блокирует свои dev-ресурсы для чужих адресов и пишет в лог `Blocked cross-origin request`. Переменная действует только в `next dev`.
 - Порт 3000 должен быть открыт в файрволе компьютера.
 - Страница по `http://` не считается защищённой, поэтому кнопка копирования результата сработает с ошибкой. Копирование проверяйте в test (там HTTPS) или на `localhost`.
 
@@ -68,11 +97,9 @@ npm run dev -- -H <IP>    # на телефоне и на компьютере: 
 
 ### Тесты и проверки
 
-```bash
-npm run test:watch   # модульные и компонентные тесты в режиме наблюдения (цикл TDD)
-```
-
-Полный набор проверок перед PR — в [CI/CD](ci-cd.md), раздел «Те же проверки локально», и в `CLAUDE.md`, шаг 5.
+- `make check` — то же, что `npm run check`: lint, типы, тесты с покрытием, токены, контент, документация, сборка.
+- `make sh`, затем `npm run test:watch` — тесты в режиме наблюдения (цикл TDD).
+- e2e и пиксельные тесты, сканы безопасности и охрана защищённых тестов запускаются с хоста: [CI/CD](ci-cd.md), раздел «Те же проверки локально».
 
 ## Test: превью каждого PR на Netlify
 
