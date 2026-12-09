@@ -29,6 +29,9 @@ export type SpotTask = Omit<TaskBase, "prompt"> & { kind: "spot"; intro: string;
 /** Any task the player can be given. */
 export type Task = ChoiceTask | NumberTask | SpotTask;
 
+/** A checkable answer: the picked option or step, or the typed number. */
+export type Answer = number;
+
 /** One day of content, loaded from content/days/NNN-<id>.json. */
 export type Day = {
   id: string;
