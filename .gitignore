@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# netlify CLI (local build check, docs/environments.md)
+.netlify
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -50,6 +50,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
     "patch-package": "8.0.1",
+    "smol-toml": "^1.9.1",
     "tailwindcss": "4.3.5",
     "typedoc": "^0.28.20",
     "typescript": "npm:@typescript/typescript6@~6.0.2",

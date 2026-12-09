@@ -1,0 +1,11 @@
+# Test environment: Netlify builds a Deploy Preview for every pull request (docs/environments.md).
+# Netlify's Next.js adapter does the rest; Node comes from .nvmrc.
+
+[build]
+  # The same build as CI: content:check runs first (prebuild).
+  command = "npm run build"
+
+# The Free plan has 300 credits a month, and every production deploy costs 15 of them.
+# Deploy Previews cost none, so merges to main are not built here. Production goes to Vercel (L2 in the plan).
+[context.production]
+  ignore = "exit 0"
