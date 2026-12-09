@@ -72,7 +72,11 @@ title: Безопасность
    ```bash
    gh secret set SNYK_TOKEN --env security-scan -R godmarch33/crispwit
    ```
-   Команда спросит значение сама: токен не нужно вставлять в чат или в файлы.
+   В обычном терминале команда спросит значение сама: токен не нужно вставлять в чат или в файлы. В Claude Code через `!` ввода нет: `gh` прочитает пустой ввод и сохранит **пустой** секрет. Там скопируйте токен в буфер и передайте его через канал (Wayland; на X11 — `xclip -selection clipboard -o`):
+   ```bash
+   wl-paste --no-newline | gh secret set SNYK_TOKEN --env security-scan -R godmarch33/crispwit
+   ```
+   Или задайте секрет на сайте: Settings → Environments → `security-scan` → Environment secrets.
 4. Перезапустить CI. После первого прогона на `main` проект появится в Snyk (`snyk monitor`), и Snyk будет присылать письма о новых уязвимостях.
 
 Окружение `security-scan` без обязательного одобрения: токен только читает. В PR от Dependabot секреты окружений недоступны, там Snyk пропускается, а `npm audit` и dependency review работают.
