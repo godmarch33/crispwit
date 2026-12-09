@@ -12,8 +12,8 @@ title: Тесты
 |---|---|---|---|---|
 | Модульные | `src/**/*.test.ts`, `scripts/**/*.test.ts` | Vitest, Node | чистая логика: дни, неделя, ответы, проверка контента | `npm test` |
 | Компонентные | `src/**/*.test.tsx` | Vitest, jsdom, Testing Library | поведение экранов через то, что видит и нажимает игрок: роли, подписи, тексты | `npm test` |
-| E2E | `e2e/*.spec.ts` | Playwright, Chromium в размере iPhone 13 | основной цикл в собранном приложении: Today, идея, задачи, подсказки, бонус, результат, копирование, продолжение после перезагрузки, смена дня; виды задач `order`, `multi`, `sort`, `match` и графики (`task-kinds.spec.ts`); каждый день из `content/days` проходится до «A perfect day.» с ответами из своего файла (`days.spec.ts`, новый день получает тест сам); заголовки безопасности | `npm run e2e` |
-| Пиксельные | `e2e/*visual.spec.ts`, эталоны в `e2e/__screenshots__/` | Playwright `toHaveScreenshot` в закреплённом Docker-образе | 17 экранов цикла (`visual.spec.ts`) и 9 экранов новых видов задач и графиков (`task-kinds.visual.spec.ts`) в светлой и тёмной теме совпадают с эталоном до пикселя | `npm run visual` |
+| E2E | `e2e/*.spec.ts` | Playwright, Chromium в размере iPhone 13 | основной цикл в собранном приложении: Today, идея, задачи, подсказки, бонус, результат, копирование, продолжение после перезагрузки, смена дня; виды задач `order`, `multi`, `sort`, `match` и графики (`task-kinds.spec.ts`); каждый день из `content/days` проходится до «A perfect day.» с ответами из своего файла (`days.spec.ts`, новый день получает тест сам); лендинг: живая задача с ответом из `content/landing.json`, куда ведут Get started и ссылки, метатеги и OG-картинка (`landing.spec.ts`); заголовки безопасности | `npm run e2e` |
+| Пиксельные | `e2e/*visual.spec.ts`, эталоны в `e2e/__screenshots__/` | Playwright `toHaveScreenshot` в закреплённом Docker-образе | 17 экранов цикла (`visual.spec.ts`, «home» — лендинг целиком), 9 экранов новых видов задач и графиков (`task-kinds.visual.spec.ts`) и 2 итога живой задачи лендинга (`landing.visual.spec.ts`) в светлой и тёмной теме совпадают с эталоном до пикселя | `npm run visual` |
 
 E2E и пиксельные тесты идут против собранного приложения: сначала `npm run build`, Playwright сам запустит `npm start` (или переиспользует уже запущенный сервер на 3124). В CI они проверяют тот же артефакт, который уходит в релиз.
 
@@ -47,6 +47,18 @@ npm run build
 npm run visual:update      # перерисовать эталоны в контейнере
 git diff --stat e2e/__screenshots__
 ```
+
+## Lighthouse
+
+Лендинг (`/`) держит на мобильном профиле Lighthouse не меньше 90 по Performance и Accessibility (критерий задачи Q1). В CI замера нет, его делают вручную после заметных правок лендинга, против собранного приложения:
+
+```bash
+npm run build
+PORT=3124 HOSTNAME=127.0.0.1 npm start &
+npx -y lighthouse@12 http://127.0.0.1:3124/ --only-categories=performance,accessibility --chrome-flags="--headless=new" --view
+```
+
+По умолчанию Lighthouse меряет как телефон: экран Moto G Power, медленный 4G и замедленный процессор (симуляция). Нужен установленный Chrome или Chromium. Замер 2026-12-09 (Lighthouse 12.8.2): Performance 98–100, Accessibility 100, LCP 1,8–2,4 с, CLS 0.
 
 ## Обновление Playwright
 

@@ -9,7 +9,7 @@ const grotesk = Schibsted_Grotesk({
 
 export const metadata: Metadata = {
   title: { default: "Crispwit — Five minutes. One sharp win.", template: "%s · Crispwit" },
-  description: "A daily 5-minute thinking challenge on money, odds, data and AI. Solve it yourself, keep your streak.",
+  description: "A daily 5-minute thinking challenge on money, odds, data and AI. Solve it yourself, five days a week.",
   applicationName: "Crispwit",
   metadataBase: new URL("https://crispwit.com"),
 };
