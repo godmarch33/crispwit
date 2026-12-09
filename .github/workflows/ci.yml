@@ -326,11 +326,15 @@ jobs:
   # The test environment (docs/environments.md): after every check passed on main, the same artifact becomes
   # a container image in GHCR (docker/server/Dockerfile), Render runs it, and the e2e tests check the site.
   # These jobs run after CI result, not inside it: a pull request never deploys. Running CI by hand on main
-  # (workflow_dispatch) redeploys main.
+  # (workflow_dispatch) redeploys main. CI result needs protected-tests, which main skips, and GitHub skips
+  # every job down such a chain unless its `if` calls a status function: hence !cancelled() and the explicit
+  # check of the job before (scripts/ci-workflow.test.ts).
   test-image:
     name: Test environment image
     needs: result
-    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    if: >-
+      ${{ !cancelled() && needs.result.result == 'success' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -387,7 +391,7 @@ jobs:
     name: Deploy and check the test environment
     needs: test-image
     # Off until the repository variable TEST_URL is set (docs/environments.md); the image is published anyway.
-    if: ${{ vars.TEST_URL != '' }}
+    if: ${{ !cancelled() && needs.test-image.result == 'success' && vars.TEST_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
