@@ -3,7 +3,8 @@ import { answerLines, type AnswerLine } from "@/lib/reveal";
 import type { Outcome, Task } from "@/lib/types";
 import { Tile } from "../Tiles";
 
-const SHEET = {
+/** How a decided task is announced, by outcome: the background and the title. */
+export const SHEET = {
   solved: { bg: "bg-win-soft", title: "You solved it on your own." },
   hinted: { bg: "bg-hint-soft", title: "Solved, with a hint." },
   missed: { bg: "bg-missed-soft", title: "Here's how it works." },
