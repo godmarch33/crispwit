@@ -35,7 +35,7 @@
 | 5. Аналитика | 0 | 3 |
 | 6. Качество и релиз | 0 | 5 |
 | 7. Маркетинг | 0 | 5 |
-| 8. Задачи основателя | 1 | 12 |
+| 8. Задачи основателя | 1 | 13 |
 
 **Следующая задача для агента:** `C2`.
 
@@ -214,14 +214,15 @@
   - Заметка из CI: сборка уже standalone (`output: "standalone"`), CI пакует её в артефакт с аттестацией. Решить: Vercel собирает сам или выкладывает готовую сборку (`vercel deploy --prebuilt`). Ключи Vercel — в GitHub Environment `production` с обязательным одобрением.
   - Нужно от основателя: `O1`, `O4`.
   - Заметка из обновления до Node 24: Vercel берёт мажорную версию Node из `engines.node` (`24.x`); сверить в настройках проекта, что там не задана другая.
-  - Заметка из L5: превью PR уже работают на Netlify (`docs/environments.md`). Vercel Hobby разрешает только некоммерческое использование, поэтому для Crispwit нужен Pro, и превью Vercel появятся вместе с ним. Тогда решить, оставить ли Netlify.
+  - Заметка из L5: test на Render уже запускает артефакт CI из `main` (образ `docker/server/Dockerfile`); test не закрыт от поисковиков — добавить `noindex` для не-production вместе с настройками production. Превью PR уже работают на Netlify (`docs/environments.md`). Vercel Hobby разрешает только некоммерческое использование, поэтому для Crispwit нужен Pro, и превью Vercel появятся вместе с ним. Тогда решить, оставить ли Netlify.
   - Заметка из L1: проверить, что Vercel отдаёт заголовки безопасности из `next.config.ts` (e2e `security-headers.spec.ts` можно прогнать против preview через `BASE_URL`); страницы 404 и 500 без деталей ошибки (OWASP A10, ZAP 90022).
-- [r] **L5** 🤝 **Окружения dev и test.** Ветка `claude/L5-test-env`, 2026-12-09, по запросу основателя.
-  - test: Netlify Deploy Preview на каждый PR. Тариф Free разрешает коммерческое использование, превью не тратят кредиты. В `netlify.toml` превью собираются через `npm run build`, production-сборки пропускаются (по 15 кредитов из 300 в месяц). Контракт фиксирует тест `scripts/netlify.test.ts`.
+- [r] **L5** 🤝 **Окружения dev, preview и test.** Ветка `claude/L5-test-env`, 2026-12-09, по запросу основателя.
+  - test: после каждого слияния в `main`, когда CI зелёный, тот же артефакт уезжает на Render Free. Jobs `test-image` (образ `docker/server/Dockerfile` в GHCR с аттестацией) и `test-deploy` (deploy hook, ожидание нового `BUILD_ID` через `scripts/wait-for-build.sh`, e2e против test) идут в `ci.yml` после CI result. Тесты: `scripts/wait-for-build.test.ts`, Node образа — в `scripts/toolchain.test.ts`.
+  - preview: Netlify Deploy Preview на каждый PR. Тариф Free разрешает коммерческое использование, превью не тратят кредиты. В `netlify.toml` превью собираются через `npm run build`, production-сборки пропускаются (по 15 кредитов из 300 в месяц). Контракт фиксирует тест `scripts/netlify.test.ts`.
   - dev: Docker Compose (`compose.yaml`, `docker/dev/Dockerfile`, ярлыки в `Makefile`: `make up`, `make check`, `make start` и другие). Зависимости контейнер ставит сам, когда меняется `package-lock.json` (`scripts/dev-container.sh`, тест `scripts/dev-container.test.ts`). Node в образе сверяет `scripts/toolchain.test.ts`. Ещё: настройка редактора под TypeScript 7, просмотр с телефона по Wi-Fi (`ALLOWED_DEV_ORIGINS`).
   - Всё описано в `docs/environments.md`, там же сравнение площадок.
-  - Нужно от основателя: `O12`.
-  - Готово, когда: превью первого PR открывается на телефоне; production-деплой из `main` в Netlify отменён (Canceled); `BASE_URL=<адрес превью> npm run e2e` зелёный.
+  - Нужно от основателя: `O12` (Netlify), `O13` (Render).
+  - Готово, когда: после слияния test на Render работает на новом коммите, а job «Deploy and check the test environment» зелёный; превью первого PR открывается на телефоне; production-деплой из `main` в Netlify отменён (Canceled); `BASE_URL=<адрес превью> npm run e2e` зелёный.
 - [ ] **L3** 🤖 **Проход по доступности и устройствам.**
   - iPhone Safari и Android Chrome, клавиатура, VoiceOver на основном цикле, `prefers-reduced-motion`, размер шрифта 200%.
   - Отчёт и исправления (можно со скиллами `ui-design-review:ui-review` и `design:accessibility-review`).
@@ -274,7 +275,8 @@
 - [ ] **O9** 👤 Ревью и слияние PR после каждой сессии агента.
 - [ ] **O10** 👤 Рекламный бюджет $2–3 тыс. и решение на 14-й день.
 - [x] **O11** 👤 **Snyk:** токен положен в `security-scan` 2026-12-09, Snyk в CI проверяет зависимости и код. положить токен в GitHub Environment `security-scan` (`gh secret set SNYK_TOKEN --env security-scan`; команда спросит значение сама). До этого job Snyk в CI проходит с предупреждением. Шаги — `docs/security.md`. Сделано 2026-12-09: Snyk Code включён в организации `godmarch33`, CI передаёт `--org=godmarch33`.
-- [ ] **O12** 👤 **Netlify для test** (`L5`): зарегистрироваться через GitHub на тарифе Free, подключить репозиторий, выключить Netlify Drawer, проверить первое превью. Шаги — `docs/environments.md`, раздел «Настройка».
+- [ ] **O12** 👤 **Netlify для превью PR** (`L5`): зарегистрироваться через GitHub на тарифе Free, подключить репозиторий, выключить Netlify Drawer, проверить первое превью. Шаги — `docs/environments.md`, раздел «Preview», «Настройка».
+- [ ] **O13** 👤 **Render для test** (`L5`), после слияния PR с L5: сделать образ `ghcr.io/godmarch33/crispwit` публичным, создать на Render Free сервис из образа, окружение `test` (только `main`) с секретом `RENDER_DEPLOY_HOOK`, переменная `TEST_URL`. Шаги — `docs/environments.md`, раздел «Test», «Настройка».
 
 ---
 
@@ -290,7 +292,7 @@
 | 4 | C4 | C1 | неделя 1 |
 | 5 | Q1 | F3 | неделя 1 |
 | 6 | Q5 | — | неделя 1 (рано: нужно для Paddle) |
-| 7 | L5 | — (проверка — O12) | неделя 1 (по запросу основателя) |
+| 7 | L5 | — (проверка — O12, O13) | неделя 1 (по запросу основателя) |
 | 8 | D1 | O4 | неделя 1 |
 | 9 | D2 | D1 | неделя 1 |
 | 10 | D3 | D2 | неделя 1 |
@@ -320,6 +322,14 @@
 ## 13. Журнал сессий
 
 Новые записи сверху. Формат: дата · задача · ветка или PR · что сделано · что осталось или риски.
+
+- 2026-12-09 · L5, test-среда в CI/CD, по запросу основателя · `claude/L5-test-env` · Основатель попросил test, куда после каждого слияния в `main` деплоится артефакт CI. Площадку выбрал основатель: Render Free (без карты, запускает готовый образ). Превью Netlify по PR остаются, среда называется теперь preview.
+  - Сначала тесты: `scripts/wait-for-build.test.ts` (локальный HTTP-сервер вместо Render: ждёт новую сборку, ждёт, пока отдаётся старая, падает по таймауту) и Node в `docker/server/Dockerfile` в `scripts/toolchain.test.ts`. Оба упали до появления файлов.
+  - Как CI узнаёт, что новая сборка отвечает: `/_next/static/<BUILD_ID>/_buildManifest.js` есть только у своей сборки, а `BUILD_ID` лежит в артефакте. Приложение не менялось.
+  - Сначала деплой был отдельным workflow на `workflow_run`, как Pages. Semgrep заблокировал checkout кода запустившего прогона (`workflow-run-target-code-checkout`), поэтому деплой перенесён в `ci.yml`: jobs `test-image` и `test-deploy` после CI result, только на `main` (push или ручной запуск), с тем же артефактом и коммитом. Права: `packages: write` только у `test-image`; `release.yml` передаёт CI и `packages: write`, иначе вызов CI с тегом не загрузился бы.
+  - Проверено локально: артефакт → образ (408 МБ) → контейнер с `PORT=10000`, как у Render. Скрипт ожидания не принимает старый `BUILD_ID` и принимает новый. e2e и пиксельные 44/44 против контейнера, заголовки безопасности на месте, `docker stop` — 0,2 с. actionlint и Semgrep чистые.
+  - Не проверено до слияния: прогон jobs на GitHub (публикация в GHCR через `GITHUB_TOKEN`, аттестация образа, deploy hook с `imgURL`, заголовки за прокси Render). Это первый прогон на `main` после слияния и шаги `O13`.
+  - Риски: test открыт по адресу и без `noindex` (заметка в L2); бесплатный Render засыпает через 15 минут, первое открытие около минуты; образы копятся в GHCR; CodeQL может отметить новые jobs — проверить в PR.
 
 - 2026-12-09 · L5, dev в Docker Compose, по запросу основателя · `claude/L5-test-env` · Основатель решил, что локальная dev-среда запускается через Docker Compose и дальше растёт вместе с проектом: новые зависимости, база и прочее добавляются в compose.
   - Сначала тесты: `scripts/dev-container.test.ts` (поддельный npm на границе: установка при первом старте, пропуск без изменений, повтор после смены `package-lock.json`, команда не стартует при упавшей установке) и проверка Node в `docker/dev/Dockerfile` в `scripts/toolchain.test.ts`. Оба упали до появления файлов.

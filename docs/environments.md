@@ -7,10 +7,11 @@ title: Окружения
 | Окружение | Где | Когда обновляется | Для чего |
 |---|---|---|---|
 | **dev** | Docker Compose на своём компьютере: `make up`, http://localhost:3000 | при сохранении файла | разработка |
-| **test** | Netlify Deploy Preview: `https://deploy-preview-<номер PR>--<проект>.netlify.app` | при каждом push в ветку открытого PR | проверить результат PR на телефоне до слияния |
+| **preview** | Netlify Deploy Preview: `https://deploy-preview-<номер PR>--<проект>.netlify.app` | при каждом push в ветку открытого PR | проверить PR на телефоне до слияния |
+| **test** | Render: артефакт CI из `main`, `TEST_URL` | после каждого слияния в `main`, когда CI зелёный | проверить то, что уже слито, — тот самый артефакт, который пойдёт в релиз |
 | **prod** | Vercel, crispwit.com | после слияния в `main` | пользователи; появится в задаче L2 |
 
-Ключей сервисов пока нет ни в одном окружении. Они появятся с D1 (Supabase). Правило такое: dev хранит ключи в `.env.local`, test — в переменных Netlify только с тестовыми ключами, prod — в Vercel. Ключи не кладутся в репозиторий и не пишутся в чат.
+Ключей сервисов пока нет ни в одном окружении. Они появятся с D1 (Supabase). Правило такое: dev хранит ключи в `.env.local`, preview и test — только тестовые ключи (в переменных Netlify и Render), prod — в Vercel. Ключи не кладутся в репозиторий и не пишутся в чат.
 
 ## Dev: Docker Compose на своём компьютере
 
@@ -88,7 +89,7 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 
 - Без `ALLOWED_DEV_ORIGINS` страница по IP не оживает: Next блокирует свои dev-ресурсы для чужих адресов и пишет в лог `Blocked cross-origin request`. Переменная действует только в `next dev`.
 - Порт 3000 должен быть открыт в файрволе компьютера.
-- Страница по `http://` не считается защищённой, поэтому кнопка копирования результата сработает с ошибкой. Копирование проверяйте в test (там HTTPS) или на `localhost`.
+- Страница по `http://` не считается защищённой, поэтому кнопка копирования результата сработает с ошибкой. Копирование проверяйте в preview или test (там HTTPS) или на `localhost`.
 
 ### Прогресс и дата
 
@@ -101,7 +102,7 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 - `make sh`, затем `npm run test:watch` — тесты в режиме наблюдения (цикл TDD).
 - e2e и пиксельные тесты, сканы безопасности и охрана защищённых тестов запускаются с хоста: [CI/CD](ci-cd.md), раздел «Те же проверки локально».
 
-## Test: превью каждого PR на Netlify
+## Preview: превью каждого PR на Netlify
 
 На каждый pull request Netlify собирает приложение и выкладывает его по отдельному адресу. Push в ветку PR пересобирает превью по тому же адресу. После слияния превью остаётся доступным, но больше не обновляется.
 
@@ -114,7 +115,7 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 | **Netlify Free** | **выбрана** | Коммерческое использование разрешено. Deploy Preview и branch deploy не тратят кредиты, тратят только production-деплои и трафик. Адаптер Next.js (OpenNext) заявляет полную поддержку Cache Components. Сборка проверена локально: основной цикл проходит e2e. |
 | Vercel Hobby | нет | Тариф только для некоммерческого личного использования. Crispwit — коммерческий проект, ему нужен Pro ($20 в месяц), то есть уже не бесплатно. Production будет на Vercel Pro (L2), превью там появятся вместе с ним. |
 | Cloudflare Workers | нет | В адаптере OpenNext для Cloudflare открыты ошибки с `cacheComponents`: ответы 500, зависания, сбои гидратации. |
-| Render, Koyeb, Cloud Run | нет | Превью на каждый PR пришлось бы собирать самим в GitHub Actions. Koyeb и Cloud Run просят банковскую карту, бесплатные сервисы засыпают при простое. |
+| Render, Koyeb, Cloud Run | нет | Превью на каждый PR пришлось бы собирать самим в GitHub Actions (для test из `main` выбран Render, см. «Test»). Koyeb и Cloud Run просят банковскую карту, бесплатные сервисы засыпают при простое. |
 
 ### Сколько это стоит
 
@@ -155,9 +156,9 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 
 ### Ограничения
 
-- **Превью доступно всем, у кого есть ссылка.** Пароль на тарифе Free недоступен. Netlify отдаёт превью с `X-Robots-Tag: noindex`, чтобы их не индексировали поисковики. Поэтому в test не бывает настоящих данных и production-ключей (`docs/security.md`, «Принятые риски»).
-- **Test ≠ prod.** Netlify и Vercel по-разному кэшируют и отдают ответы. Поведение, зависящее от платформы (заголовки, кэш), проверяется ещё раз на Vercel в L2.
-- **Ключи для test** (с D1 и Q4): только тестовые (отдельный проект Supabase, Paddle sandbox), в переменных Netlify с областью Deploy Previews.
+- **Превью доступно всем, у кого есть ссылка.** Пароль на тарифе Free недоступен. Netlify отдаёт превью с `X-Robots-Tag: noindex`, чтобы их не индексировали поисковики. Поэтому в preview не бывает настоящих данных и production-ключей (`docs/security.md`, «Принятые риски»).
+- **Preview ≠ prod.** Netlify и Vercel по-разному кэшируют и отдают ответы. Поведение, зависящее от платформы (заголовки, кэш), проверяется ещё раз на Vercel в L2.
+- **Ключи для preview** (с D1 и Q4): только тестовые (отдельный проект Supabase, Paddle sandbox), в переменных Netlify с областью Deploy Previews.
 
 ### Проверить сборку Netlify локально
 
@@ -170,3 +171,66 @@ BASE_URL=http://localhost:3125 npm run e2e
 ```
 
 Локальный прокси Netlify CLI добавляет `X-Powered-By: Express`. Поэтому тесты заголовков безопасности локально падают на этой проверке и только на ней. Настоящий Netlify проверяется по адресу превью (пункт 5 в «Как проверять PR»). CLI пишет служебные файлы в `.netlify/`, эта папка в `.gitignore`.
+
+## Test: сборка `main` на Render
+
+После каждого слияния в `main`, когда все проверки CI зелёные, тот же артефакт, который CI собрал и проверил, уезжает в test. Пересборки нет.
+
+```
+слияние в main → CI: проверки, сборка, e2e и пиксельные тесты артефакта → CI result
+  → Test environment image: артефакт → образ ghcr.io/godmarch33/crispwit:<коммит> (Dockerfile: docker/server), аттестация
+  → Deploy and check the test environment: deploy hook Render с этим образом → ждём новый BUILD_ID → e2e против test
+```
+
+- **Где:** `https://crispwit-test.onrender.com` (точный адрес — в карточке сервиса на Render и в переменной `TEST_URL`). На странице репозитория: Environments → **test** показывает, какой коммит там сейчас.
+- **Как CI узнаёт, что новая сборка уже отвечает:** каждая сборка Next отдаёт `/_next/static/<BUILD_ID>/_buildManifest.js` только для своего `BUILD_ID`. Ждёт `scripts/wait-for-build.sh`, до 10 минут.
+- **Вручную задеплоить текущий `main`:** `gh workflow run ci.yml --ref main -R godmarch33/crispwit`, весь CI и деплой.
+- **Если деплой упал:** код в `main` уже прошёл все проверки, а test может продолжать работать на прошлой версии. Отчёт e2e лежит в артефакте прогона `test-env-e2e-reports`.
+
+### Почему Render
+
+| Площадка | Итог | Почему |
+|---|---|---|
+| **Render Free** | **выбрана** | Запускает готовый образ, то есть наш артефакт, а не собирает код сам. Постоянный адрес с HTTPS. Деплой одним секретом (deploy hook) с точным образом по digest. Карта не нужна. |
+| Google Cloud Run | нет | Квота больше и просыпается быстрее, но нужен аккаунт GCP с картой и настройка проекта, реестра и входа из GitHub. |
+| Koyeb Free | нет | Один бесплатный сервис, засыпает после часа простоя, при регистрации ставят холд на карту. |
+| Netlify, Vercel | нет | Собирают код сами и не запускают standalone-сервер; Vercel Hobby к тому же только для некоммерческого использования. |
+
+### Лимиты Render Free
+
+- 512 МБ памяти и 0,1 CPU, одна копия. Render может перезапустить сервис в любой момент, файлы внутри контейнера не сохраняются.
+- **Засыпает после 15 минут без запросов,** первое открытие после этого занимает около минуты: Render показывает страницу ожидания.
+- 750 бесплатных часов на workspace в месяц, спящий сервис их не тратит. Исходящий трафик ограничен включённым в тариф объёмом. Если часы или трафик кончились, Render без карты не списывает деньги, а приостанавливает бесплатные сервисы до следующего месяца.
+- Render прямо пишет, что Free — для тестов, не для production. Production — Vercel (L2).
+
+### Настройка (основатель, один раз)
+
+1. **Слить PR с этими изменениями.** CI на `main` опубликует первый образ `ghcr.io/godmarch33/crispwit:main` (job «Test environment image»). Job деплоя пропустится: `TEST_URL` ещё не задан.
+2. **Сделать образ публичным,** чтобы Render скачивал его без ключей: GitHub → ваш профиль → Packages → `crispwit` → Package settings → Change visibility → **Public**. В образе только собранное приложение, без секретов (`.env` в артефакт не попадают), а код репозитория и так публичный.
+3. **Создать сервис на Render:** зарегистрироваться на [render.com](https://render.com) → New → **Web Service** → **Existing Image** → `ghcr.io/godmarch33/crispwit:main` → Name `crispwit-test` → регион ближе к вам → Instance Type **Free**. В Advanced: Health Check Path `/today`. Затем Deploy Web Service. Через пару минут сервис ответит по адресу из карточки.
+4. **Окружение `test` в GitHub:** Settings → Environments → New environment `test` → Deployment branches and tags: Selected branches → `main`. Деплоить в test сможет только `main`.
+5. **Секрет:** в Render — Settings → Deploy Hook, скопировать адрес. В обычном терминале (не через `!` в Claude Code: там нет ввода, и сохранится пустой секрет):
+
+   ```bash
+   gh secret set RENDER_DEPLOY_HOOK --env test -R godmarch33/crispwit   # команда сама спросит значение
+   ```
+
+   Deploy hook — секрет: с ним кто угодно может перезапустить сервис. Не пишите его в чат и в код.
+6. **Адрес** (не секрет, переменная репозитория):
+
+   ```bash
+   gh variable set TEST_URL --body https://crispwit-test.onrender.com -R godmarch33/crispwit
+   ```
+
+7. **Первый деплой:** `gh workflow run ci.yml --ref main -R godmarch33/crispwit` или следующее слияние. В прогоне должны пройти «Test environment image» и «Deploy and check the test environment».
+
+### Как пользоваться
+
+- Через несколько минут после слияния test работает на новом `main`. Откройте `TEST_URL` на телефоне: HTTPS, копирование результата работает.
+- Прогресс хранится в браузере отдельно для каждого адреса: у test он свой, не общий с превью и localhost.
+- Ключи для test (с D1 и Q4) — только тестовые, в Environment variables сервиса на Render.
+
+### Ограничения
+
+- **Test открыт всем, у кого есть адрес,** и Render не добавляет `X-Robots-Tag: noindex`. Настоящих данных и production-ключей в test нет. Закрыть test от поисковиков — в L2, вместе с настройками production (`docs/security.md`).
+- **Образы копятся в GHCR,** по одному на слияние (общие слои хранятся один раз). Чистить старые — по мере надобности: Packages → `crispwit` → Manage versions.

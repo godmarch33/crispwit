@@ -34,7 +34,7 @@ npm run visual         # pixel tests in the pinned Playwright container (visual:
 npm run scan:code      # Semgrep OWASP Top 10; npm run scan:web runs ZAP against a running build
 ```
 
-Environments: dev runs in Docker Compose (above), test is a Netlify Deploy Preview of every pull request, production comes with L2. Shortcuts, adding dependencies and services, phone access over Wi-Fi and the test environment: [docs/environments.md](docs/environments.md).
+Environments: dev runs in Docker Compose (above), preview is a Netlify Deploy Preview of every pull request, test runs the CI artifact of every merge to main on Render, production comes with L2. Shortcuts, adding dependencies and services, phone access over Wi-Fi and the test environment: [docs/environments.md](docs/environments.md).
 
 CI, artifacts, releases and docs publishing: [docs/ci-cd.md](docs/ci-cd.md). Tests and the protected-tests rule: [docs/testing.md](docs/testing.md). Security checks and OWASP Top 10: [docs/security.md](docs/security.md).
 
