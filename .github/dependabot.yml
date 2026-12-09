@@ -15,10 +15,15 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # TypeScript 6.1+ breaks npm ci: typescript-eslint and eslint-config-next 16.5 allow < 6.1, typedoc 0.28
-      # allows <= 6.0. Patch updates of 6.0 still come. Move the bound when all three support newer versions.
+      # TypeScript runs side by side (docs/ci-cd.md): `tsc` is TypeScript 7 from the @typescript/native alias, while
+      # `typescript` is an alias of @typescript/typescript6, the TypeScript 6.0 compiler API that typescript-eslint,
+      # eslint-config-next 16.5 and typedoc 0.28 load. Turning `typescript` into 7 breaks npm ci (PR #8), so it stays
+      # below 6.1; scripts/toolchain.test.ts guards it. Drop both aliases when those tools support TypeScript 7.
       - dependency-name: typescript
         versions: [">=6.1.0"]
+      # The Node types describe the runtime in .nvmrc and package.json engines: bump the major of all three together.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
       # Upgraded by hand together with the pinned image in scripts/playwright-docker.sh: a new Chromium
       # redraws the pixel baselines, which only change with the founder's approval (docs/testing.md).
       - dependency-name: "@playwright/test"
