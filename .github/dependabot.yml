@@ -22,6 +22,13 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: vite
         update-types: [version-update:semver-major]
+      # jest-dom 8 needs Vitest 5 (peer vitest >=5); lift together with the Vitest 5 move.
+      - dependency-name: "@testing-library/jest-dom"
+        update-types: [version-update:semver-major]
+      # TypeScript 7 breaks npm ci: eslint-config-next 16.5 allows < 6.1 and typedoc 0.28 allows <= 6.0.
+      # Lift when both support it.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
       # Upgraded by hand together with the pinned image in scripts/playwright-docker.sh: a new Chromium
       # redraws the pixel baselines, which only change with the founder's approval (docs/testing.md).
       - dependency-name: "@playwright/test"
