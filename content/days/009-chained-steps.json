@@ -1,0 +1,90 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "chained-steps",
+  "topic": "ai",
+  "title": "Every step has to work",
+  "idea": [
+    "An AI agent that gets each step right 95% of the time sounds dependable. Give it a 10-step job, and it gets through without a single slip only about 60% of the time.",
+    "When every step has to work, the chances multiply: 0.95 × 0.95 × 0.95 and so on, once per step. Each step shaves a little more off, so a long chain fails far more often than any single step does.",
+    "Today: multiply the chances, one step at a time."
+  ],
+  "tasks": [
+    {
+      "id": "two-steps",
+      "kind": "choice",
+      "prompt": "An AI agent gets each step right 90% of the time. How often does it get 2 steps in a row right?",
+      "choices": ["90%", "81%", "80%", "99%"],
+      "answer": 1,
+      "hints": [
+        "Both steps have to work.",
+        "The second step works 90% of the time, but only after the first one has.",
+        "Take 90% of 90%."
+      ],
+      "explanation": "81%. The first step works 90% of the time, and the second works in 90% of those: 0.9 × 0.9 = 0.81. Every step trims the chance a little more."
+    },
+    {
+      "id": "runs-with-a-slip",
+      "kind": "number",
+      "prompt": "In 50 runs of a 10-step task, about how many have a slip?",
+      "visual": {
+        "kind": "line",
+        "title": "Runs with no slips, each step 95% right",
+        "suffix": "%",
+        "points": [
+          { "label": "2 steps", "value": 90 },
+          { "label": "4 steps", "value": 81 },
+          { "label": "6 steps", "value": 74 },
+          { "label": "8 steps", "value": 66 },
+          { "label": "10 steps", "value": 60 }
+        ]
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "calc": "round(50 * (1 - 0.95^10))",
+      "hints": [
+        "Find 10 steps on the chart: how often does a run have no slips?",
+        "60% of runs have no slips, so 40% have at least one.",
+        "Take 40% of 50 runs."
+      ],
+      "explanation": "About 20. A 10-step run gets through clean only 60% of the time, so 40% of the 50 runs, 20 of them, slip somewhere. A single step slips just 1 time in 20."
+    },
+    {
+      "id": "chains-by-chance",
+      "kind": "match",
+      "prompt": "Match each AI task to how often it gets through with no slips.",
+      "left": [
+        "3 steps, each 90% right",
+        "10 steps, each 99% right",
+        "4 steps, each 80% right",
+        "2 steps, each 70% right"
+      ],
+      "right": ["41%", "49%", "73%", "90%"],
+      "answer": [2, 3, 0, 1],
+      "hints": [
+        "Multiply the chance once for each step.",
+        "2 steps at 70%: 0.7 × 0.7 = 0.49.",
+        "4 steps at 80%: 0.8 × 0.8 = 0.64, and 0.64 × 0.64 is about 0.41."
+      ],
+      "explanation": "0.9³ ≈ 73%, 0.99¹⁰ ≈ 90%, 0.8⁴ ≈ 41% and 0.7² = 49%. Ten very reliable steps beat two shaky ones."
+    }
+  ],
+  "star": {
+    "id": "ai-booking-flip",
+    "kind": "spot",
+    "intro": "An AI assistant works out how often a booking agent fails. Tap the step where it first goes wrong.",
+    "steps": [
+      "Each of the 3 steps works 90% of the time.",
+      "A booking goes through only if all 3 steps work.",
+      "0.9 × 0.9 × 0.9 = 0.729.",
+      "So about 73% of bookings fail.",
+      "Out of 100 bookings, about 73 will need a fix."
+    ],
+    "answer": 3,
+    "hints": [
+      "Steps 1–3 check out. What does 0.729 measure?",
+      "Step 3 multiplies the chances that each step works.",
+      "So 0.729 is the chance that all 3 steps work."
+    ],
+    "explanation": "Step 4 flips it: about 73% of bookings go through, so about 27% fail. Out of 100 bookings, expect about 27 to need a fix, not 73."
+  }
+}
