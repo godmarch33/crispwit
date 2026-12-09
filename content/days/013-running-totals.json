@@ -1,0 +1,93 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "running-totals",
+  "topic": "data",
+  "title": "Totals hide the trend",
+  "idea": [
+    "A chart of an app's total sign-ups climbs every month, so the app looks like it's taking off. But if 80 people joined in February and only 20 in May, it's slowing down, and the total still rises.",
+    "A running total only grows or stays flat. A slowdown never shows up as a dip, just as a line that gets flatter. To see the trend, look at what each period adds: the gap from one point to the next.",
+    "Today: read the gaps, not the height."
+  ],
+  "tasks": [
+    {
+      "id": "downloads-rising",
+      "kind": "choice",
+      "prompt": "A chart of an app's total downloads goes up every month. What does that tell you for sure?",
+      "choices": [
+        "Downloads are speeding up",
+        "It got new downloads every month",
+        "Each month beat the one before",
+        "More people use the app each month"
+      ],
+      "answer": 1,
+      "hints": [
+        "A total rises whenever anything is added, however little.",
+        "Could the total climb even if fewer people download each month?",
+        "Rising only shows that something was added each month."
+      ],
+      "explanation": "Only that each month added some downloads. The total climbs whether a month brings 1,000 or 10, so it can't tell you whether things are speeding up or slowing down."
+    },
+    {
+      "id": "may-sign-ups",
+      "kind": "number",
+      "prompt": "February added 80 sign-ups. How many did May add?",
+      "visual": {
+        "kind": "line",
+        "title": "Total sign-ups at the end of each month",
+        "points": [
+          { "label": "Jan", "value": 100 },
+          { "label": "Feb", "value": 180 },
+          { "label": "Mar", "value": 240 },
+          { "label": "Apr", "value": 280 },
+          { "label": "May", "value": 300 }
+        ]
+      },
+      "answer": 20,
+      "tolerance": 0,
+      "calc": "300 - 280",
+      "hints": [
+        "Each point is everyone so far, not that month alone.",
+        "May's sign-ups are the gap between April's point and May's.",
+        "Take April's total away from May's."
+      ],
+      "explanation": "20. The total went from 280 to 300. From February on, the months added 80, 60, 40 and 20: the line kept rising while sign-ups fell to a quarter of February's."
+    },
+    {
+      "id": "club-joins",
+      "kind": "order",
+      "prompt": "A new book club's total members at the end of each month are below, and nobody has left. Order the months by how many people joined, most first.",
+      "items": [
+        "January: 50 members",
+        "February: 120 members",
+        "March: 150 members",
+        "April: 240 members"
+      ],
+      "answer": [3, 1, 0, 2],
+      "hints": [
+        "Each count is everyone who's joined so far.",
+        "A month's newcomers are its count minus the month before's.",
+        "In order, the months added 50, 70, 30 and 90."
+      ],
+      "explanation": "April (90), February (70), January (50), then March (30). The count rose every month, and only the gaps show that March was the slowest."
+    }
+  ],
+  "star": {
+    "id": "ai-user-growth",
+    "kind": "spot",
+    "intro": "An AI assistant reads a startup's chart of total users. Tap the step where it first goes wrong.",
+    "steps": [
+      "Total users at the end of each quarter: 1,000, 1,600, 2,100 and 2,500.",
+      "The total went up every quarter.",
+      "New users each quarter: 600, then 500, then 400.",
+      "So growth is speeding up.",
+      "Next quarter should bring more than 400 new users."
+    ],
+    "answer": 3,
+    "hints": [
+      "Steps 1–3 check out. Look at what step 3 found.",
+      "Is 600, then 500, then 400 going up or down?",
+      "The total rises, but each quarter adds less than the one before."
+    ],
+    "explanation": "Step 4 reads the rising total as speeding up. Each quarter added 100 fewer users than the last, so growth is slowing, and step 5 rests on the same mistake."
+  }
+}
