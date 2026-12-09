@@ -1,0 +1,16 @@
+{
+  "$schema": "./landing.schema.json",
+  "task": {
+    "id": "landing-round-trip",
+    "kind": "choice",
+    "prompt": "You drive to a town 60 miles away at 30 mph and come back at 60 mph. What's your average speed for the whole trip?",
+    "choices": ["40 mph", "45 mph", "50 mph", "60 mph"],
+    "answer": 0,
+    "hints": [
+      "Average speed is the whole distance divided by the whole time.",
+      "Going takes 2 hours at 30 mph. Coming back takes 1 hour.",
+      "That's 120 miles in 3 hours."
+    ],
+    "explanation": "40 mph. You drive 120 miles in 3 hours: 2 hours out at 30 mph and 1 hour back at 60. You spend more of the time going slow, so the average lands below the 45 halfway point."
+  }
+}

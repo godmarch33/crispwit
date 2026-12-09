@@ -1,5 +1,6 @@
 // Content checks behind `npm run content:check`, free of file-system access so they can be unit-tested.
-// checkDays() takes the day files and checkQuiz() the quiz file, each as { name, text }, and return every problem found.
+// checkDays() takes the day files, checkQuiz() the quiz file and checkLanding() the landing page's task file,
+// each as { name, text }, and return every problem found.
 import { readFileSync } from "node:fs";
 import Ajv from "ajv";
 import { evaluate } from "./calc.mjs";
@@ -15,6 +16,7 @@ const ajv = new Ajv({ allErrors: true, discriminator: true, verbose: true });
 ajv.addSchema(schema, "day.schema.json");
 const validateDay = ajv.getSchema("day.schema.json");
 const validateQuiz = ajv.compile(readSchema("quiz.schema.json"));
+const validateLanding = ajv.compile(readSchema("landing.schema.json"));
 
 const FILE_NAME = /^(\d{3})-([a-z0-9-]+)\.json$/;
 /** Allowed rounding noise when comparing `calc` with the answer, e.g. 0.1 + 0.2. */
@@ -115,15 +117,34 @@ export function checkDays(files) {
 }
 
 /**
- * Checks the onboarding quiz file, content/quiz.json, given as { name, text }: its shape against
- * quiz.schema.json, then its tasks as in a day. `taskIds` are the ids the days use (checkDays returns
- * them), so quiz task ids stay unique across all content. Returns the problems, as checkDays does, and counts.
+ * Checks a file of tasks that are not a day: its shape with `validate`, then the tasks `tasksOf` lists, as in a day.
+ * `taskIds` are the ids used so far; the returned `taskIds` add this file's, for the next file's check.
  */
-export function checkQuiz({ name, text }, taskIds) {
+function checkTaskFile({ name, text }, taskIds, { validate, tasksOf }) {
   const problems = [];
   const report = (at, message) => problems.push({ file: name, at, message });
   const counts = { tasks: 0, calcs: 0 };
-  const quiz = parseFile(text, validateQuiz, report);
-  if (quiz) checkTasks(coreTasksOf(quiz), { name, report, taskIds: new Map(taskIds), counts });
-  return { problems, ...counts };
+  const ids = new Map(taskIds);
+  const content = parseFile(text, validate, report);
+  if (content) checkTasks(tasksOf(content), { name, report, taskIds: ids, counts });
+  return { problems, ...counts, taskIds: ids };
+}
+
+/**
+ * Checks the onboarding quiz file, content/quiz.json, given as { name, text }: its shape against
+ * quiz.schema.json, then its tasks as in a day. `taskIds` are the ids the days use (checkDays returns
+ * them), so quiz task ids stay unique across all content. Returns the problems, as checkDays does, counts,
+ * and `taskIds` with the quiz's own added (for checkLanding).
+ */
+export function checkQuiz(file, taskIds) {
+  return checkTaskFile(file, taskIds, { validate: validateQuiz, tasksOf: coreTasksOf });
+}
+
+/**
+ * Checks the landing page's sample task file, content/landing.json, given as { name, text }: its shape
+ * against landing.schema.json (one choice task), then the task as in a day. `taskIds` are the ids the days
+ * and the quiz use (checkQuiz returns them). Returns the problems, as checkDays does, counts and `taskIds`.
+ */
+export function checkLanding(file, taskIds) {
+  return checkTaskFile(file, taskIds, { validate: validateLanding, tasksOf: (landing) => [[landing.task, "task"]] });
 }

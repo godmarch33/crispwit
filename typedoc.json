@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "Crispwit",
-  "entryPoints": ["src/lib/*.ts", "src/content/days.ts", "src/components/challenge/share.ts", "scripts/lib/*.mjs"],
+  "entryPoints": ["src/lib/*.ts", "src/content/days.ts", "src/content/landing.ts", "src/components/challenge/share.ts", "scripts/lib/*.mjs"],
   "exclude": ["**/*.test.ts"],
   "out": "docs-site",
   "readme": "README.md",
