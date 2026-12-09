@@ -1,0 +1,102 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "luck-or-skill",
+  "topic": "decisions",
+  "title": "Luck can look like skill",
+  "idea": [
+    "Get enough people guessing, and someone will look like a genius.",
+    "A perfect streak or a great month feels like proof of talent. Before you believe it, ask how many people were trying, and what pure chance would have produced. Unusual results also tend to be followed by more ordinary ones.",
+    "Today: work out what luck alone would do."
+  ],
+  "tasks": [
+    {
+      "id": "luck-or-skill-sort",
+      "kind": "sort",
+      "prompt": "Sort each result by what mostly drives it.",
+      "groups": ["Mostly luck", "Mostly skill"],
+      "items": [
+        "Winning a raffle",
+        "Typing 100 words a minute",
+        "Calling 3 coin flips in a row",
+        "Beating a chess grandmaster 10 games straight"
+      ],
+      "answer": [0, 1, 0, 1],
+      "hints": [
+        "Would the same person get the same result if they tried again tomorrow?",
+        "Ask whether you could lose on purpose. If you could, skill is involved.",
+        "Nobody can practice winning a raffle or calling a fair coin."
+      ],
+      "explanation": "The raffle and the coin flips are luck: nobody can repeat them on demand. Fast typing and beating a grandmaster again and again take skill."
+    },
+    {
+      "id": "perfect-callers",
+      "kind": "number",
+      "prompt": "After 3 flips, 8 of the 64 have called every flip right. If everyone is just guessing, about how many will still be perfect after 6 flips?",
+      "visual": {
+        "kind": "dots",
+        "title": "64 people calling fair coin flips",
+        "total": 64,
+        "groups": [{ "label": "still perfect after 3 flips", "count": 8 }]
+      },
+      "answer": 1,
+      "tolerance": 0,
+      "calc": "8 / 2^3",
+      "hints": [
+        "Each flip, about half of the perfect callers guess wrong.",
+        "After 4 flips about 4 are left, after 5 about 2.",
+        "Halve once more for the 6th flip."
+      ],
+      "explanation": "About 1. Each flip halves the perfect callers: 8, 4, 2, 1. Somebody ends up with a perfect record by luck alone, so one perfect record out of a crowd proves little."
+    },
+    {
+      "id": "praise-and-criticism",
+      "kind": "multi",
+      "prompt": "A boss praised this sales rep after March and criticized them after May. Which statements does the chart back up?",
+      "visual": {
+        "kind": "line",
+        "title": "Deals closed by one sales rep, by month",
+        "points": [
+          { "label": "Jan", "value": 10 },
+          { "label": "Feb", "value": 12 },
+          { "label": "Mar", "value": 19 },
+          { "label": "Apr", "value": 11 },
+          { "label": "May", "value": 5 },
+          { "label": "Jun", "value": 10 }
+        ]
+      },
+      "choices": [
+        "Deals fell the month after the praise",
+        "Deals rose the month after the criticism",
+        "Criticism works better than praise",
+        "March and May were far from a typical month",
+        "Deals trended down from January to June"
+      ],
+      "answer": [0, 1, 3],
+      "hints": [
+        "Only pick what you can read straight off the chart.",
+        "The chart shows what happened, not why it happened.",
+        "January and June are both 10, and most months sit near 11."
+      ],
+      "explanation": "The drop after praise, the rise after criticism, and the unusual March and May. The chart doesn't show that the feedback caused either change: after an unusual month, the next one usually lands closer to normal anyway."
+    }
+  ],
+  "star": {
+    "id": "ai-coin-genius",
+    "kind": "spot",
+    "intro": "An AI assistant sizes up the one person who called all 6 flips. Tap the step where it first goes wrong.",
+    "steps": [
+      "64 people each called 6 fair coin flips.",
+      "By luck, the chance of calling all 6 right is (1/2)⁶ = 1/64.",
+      "Maria called all 6 right.",
+      "Luck had only a 1 in 64 chance of doing that, so Maria almost certainly has a real knack.",
+      "So her next 6 calls should be right too."
+    ],
+    "answer": 3,
+    "hints": [
+      "Steps 1–3 are facts and arithmetic. Check them, then look at the first conclusion.",
+      "How many of the 64 would you expect to call all 6 by luck?",
+      "64 × 1/64 = 1: someone was expected to do it."
+    ],
+    "explanation": "Step 4. One in 64 is unlikely for one person, but with 64 people guessing, about one perfect caller is exactly what luck predicts. Step 5 rests on the same mistake."
+  }
+}

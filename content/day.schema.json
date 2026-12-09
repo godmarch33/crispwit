@@ -26,14 +26,21 @@
     },
     "tasks": {
       "type": "array",
-      "description": "Exactly 3 core tasks, in the order they are played.",
+      "description": "Exactly 3 core tasks, in the order they are played. Mix the kinds so the days don't feel the same.",
       "minItems": 3,
       "maxItems": 3,
       "items": {
         "type": "object",
         "required": ["kind"],
         "discriminator": { "propertyName": "kind" },
-        "oneOf": [{ "$ref": "#/definitions/choiceTask" }, { "$ref": "#/definitions/numberTask" }]
+        "oneOf": [
+          { "$ref": "#/definitions/choiceTask" },
+          { "$ref": "#/definitions/numberTask" },
+          { "$ref": "#/definitions/orderTask" },
+          { "$ref": "#/definitions/multiTask" },
+          { "$ref": "#/definitions/sortTask" },
+          { "$ref": "#/definitions/matchTask" }
+        ]
       }
     },
     "star": { "$ref": "#/definitions/spotTask" }
@@ -64,6 +71,7 @@
         "id": { "$ref": "#/definitions/slug" },
         "kind": { "const": "choice" },
         "prompt": { "$ref": "#/definitions/text" },
+        "visual": { "$ref": "#/definitions/visual" },
         "choices": {
           "type": "array",
           "minItems": 2,
@@ -84,6 +92,7 @@
         "id": { "$ref": "#/definitions/slug" },
         "kind": { "const": "number" },
         "prompt": { "$ref": "#/definitions/text" },
+        "visual": { "$ref": "#/definitions/visual" },
         "answer": { "type": "number" },
         "tolerance": {
           "type": "number",
@@ -99,6 +108,183 @@
         "suffix": { "type": "string", "minLength": 1, "description": "Shown after the input, e.g. \"years\"." },
         "hints": { "$ref": "#/definitions/hints" },
         "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "indexes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "orderTask": {
+      "type": "object",
+      "description": "Put the items in order: the player taps them first to last.",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "items", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "order" },
+        "prompt": { "$ref": "#/definitions/text", "description": "Say which end comes first, e.g. \"Tap the most likely first.\"" },
+        "visual": { "$ref": "#/definitions/visual" },
+        "items": { "type": "array", "minItems": 3, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+        "answer": { "$ref": "#/definitions/indexes", "description": "Item indexes from first to last, counting from 0, e.g. [2, 0, 1]." },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "multiTask": {
+      "type": "object",
+      "description": "Pick all that apply: the player marks every choice that fits.",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "choices", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "multi" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "visual": { "$ref": "#/definitions/visual" },
+        "choices": { "type": "array", "minItems": 3, "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+        "answer": {
+          "type": "array",
+          "description": "Indexes of every right choice in ascending order, counting from 0, e.g. [0, 2].",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "sortTask": {
+      "type": "object",
+      "description": "Sort into two groups: the player puts each item in one of them.",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "groups", "items", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "sort" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "visual": { "$ref": "#/definitions/visual" },
+        "groups": {
+          "type": "array",
+          "description": "The two group names, short enough for a button each, e.g. [\"Correlation\", \"Cause\"].",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/text" }
+        },
+        "items": { "type": "array", "minItems": 3, "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+        "answer": {
+          "type": "array",
+          "description": "The group of each item, in item order: 0 for the first group, 1 for the second.",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "enum": [0, 1] }
+        },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "matchTask": {
+      "type": "object",
+      "description": "Match pairs: the player gives each left item its partner from the right.",
+      "additionalProperties": false,
+      "required": ["id", "kind", "prompt", "left", "right", "answer", "hints", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "kind": { "const": "match" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "visual": { "$ref": "#/definitions/visual" },
+        "left": { "type": "array", "minItems": 3, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/definitions/text" } },
+        "right": {
+          "type": "array",
+          "description": "The partners, as many as on the left. Keep them short: they are shown as buttons.",
+          "minItems": 3,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/text" }
+        },
+        "answer": {
+          "$ref": "#/definitions/indexes",
+          "description": "For each left item in order, the index of its right partner, counting from 0, e.g. [1, 2, 0]."
+        },
+        "hints": { "$ref": "#/definitions/hints" },
+        "explanation": { "$ref": "#/definitions/explanation" }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "description": "A chart shown under the question for the player to read the answer from.",
+      "required": ["kind"],
+      "discriminator": { "propertyName": "kind" },
+      "oneOf": [{ "$ref": "#/definitions/barChart" }, { "$ref": "#/definitions/lineChart" }, { "$ref": "#/definitions/dotGrid" }]
+    },
+    "chartValues": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value"],
+        "properties": { "label": { "$ref": "#/definitions/text" }, "value": { "type": "number" } }
+      }
+    },
+    "chartFrom": {
+      "type": "number",
+      "description": "Value at the bottom of the axis, below every value. Leave it out to start at 0; set it only when the chart is meant to mislead."
+    },
+    "chartPrefix": { "type": "string", "minLength": 1, "description": "Written before each value, e.g. \"$\"." },
+    "chartSuffix": { "type": "string", "minLength": 1, "description": "Written after each value, e.g. \"%\"." },
+    "barChart": {
+      "type": "object",
+      "description": "Bars side by side, labeled with their values.",
+      "additionalProperties": false,
+      "required": ["kind", "title", "bars"],
+      "properties": {
+        "kind": { "const": "bars" },
+        "title": { "$ref": "#/definitions/text" },
+        "bars": { "$ref": "#/definitions/chartValues" },
+        "from": { "$ref": "#/definitions/chartFrom" },
+        "prefix": { "$ref": "#/definitions/chartPrefix" },
+        "suffix": { "$ref": "#/definitions/chartSuffix" }
+      }
+    },
+    "lineChart": {
+      "type": "object",
+      "description": "Values in order, usually over time, joined by a line.",
+      "additionalProperties": false,
+      "required": ["kind", "title", "points"],
+      "properties": {
+        "kind": { "const": "line" },
+        "title": { "$ref": "#/definitions/text" },
+        "points": { "$ref": "#/definitions/chartValues" },
+        "from": { "$ref": "#/definitions/chartFrom" },
+        "prefix": { "$ref": "#/definitions/chartPrefix" },
+        "suffix": { "$ref": "#/definitions/chartSuffix" }
+      }
+    },
+    "dotGrid": {
+      "type": "object",
+      "description": "An icon array: total dots, filled group by group from the first; the rest stay empty.",
+      "additionalProperties": false,
+      "required": ["kind", "title", "total", "groups"],
+      "properties": {
+        "kind": { "const": "dots" },
+        "title": { "$ref": "#/definitions/text", "description": "Say what one dot is, e.g. \"100 people who took the test\"." },
+        "total": { "type": "integer", "minimum": 10, "maximum": 100 },
+        "groups": {
+          "type": "array",
+          "description": "One or two filled groups: the first is drawn solid, the second as rings.",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "count"],
+            "properties": { "label": { "$ref": "#/definitions/text" }, "count": { "type": "integer", "minimum": 1 } }
+          }
+        }
       }
     },
     "spotTask": {

@@ -30,7 +30,7 @@ describe("shareText", () => {
 
   it("never includes the questions or answers", () => {
     const text = shareText(day, { [t1]: "solved" }, 3);
-    for (const t of day.tasks) if (t.kind !== "spot") expect(text).not.toContain(t.prompt);
+    for (const t of day.tasks) expect(text).not.toContain(t.prompt);
     expect(text).not.toContain(day.title);
   });
 });

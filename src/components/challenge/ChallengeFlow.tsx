@@ -5,7 +5,8 @@ import { TOPIC_LABEL } from "@/content/days";
 import { dayFor, todayKey, updateDay, useProgress } from "@/lib/progress";
 import type { Outcome } from "@/lib/types";
 import { ResultView } from "./ResultView";
-import { AiByline, TaskPlayer } from "./TaskPlayer";
+import { AiByline } from "./task/AiByline";
+import { TaskPlayer } from "./TaskPlayer";
 import { Tiles, tileStates } from "./Tiles";
 
 export function ChallengeFlow() {

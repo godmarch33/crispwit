@@ -1,0 +1,93 @@
+{
+  "$schema": "../day.schema.json",
+  "id": "accuracy-at-scale",
+  "topic": "ai",
+  "title": "Right most of the time",
+  "idea": [
+    "An AI that's 98% accurate still gets 2 in every 100 answers wrong. Ask it 500 questions and that's about 10 mistakes.",
+    "Accuracy is a rate, but what you live with is a count: how many answers are wrong, and which ones. And when someone shows you a chart of AI scores, check where the axis starts before you trust the bar heights.",
+    "Today: turn rates into counts, and read the numbers, not the bars."
+  ],
+  "tasks": [
+    {
+      "id": "ai-slips",
+      "kind": "match",
+      "prompt": "Match each AI slip to what went wrong.",
+      "left": [
+        "It cites a study that doesn't exist",
+        "It doesn't know about something that happened last month",
+        "You push back on its right answer, and it says it was wrong"
+      ],
+      "right": ["Out of date", "Caved to pressure", "Made it up"],
+      "answer": [2, 0, 1],
+      "hints": [
+        "Which slip invents something that isn't real?",
+        "One slip is about when the AI's knowledge stops.",
+        "In the last one, nothing changed except that you disagreed."
+      ],
+      "explanation": "A study that doesn't exist was made up. Missing last month's news means its knowledge is out of date. Dropping a right answer just because you pushed back is caving to pressure."
+    },
+    {
+      "id": "truncated-axis",
+      "kind": "number",
+      "prompt": "On this chart, Model C's bar looks three times as tall as Model A's. How many percentage points higher is C's score?",
+      "visual": {
+        "kind": "bars",
+        "title": "Three AI models on the same test",
+        "from": 85,
+        "suffix": "%",
+        "bars": [
+          { "label": "Model A", "value": 88 },
+          { "label": "Model B", "value": 91 },
+          { "label": "Model C", "value": 94 }
+        ]
+      },
+      "answer": 6,
+      "tolerance": 0,
+      "calc": "94 - 88",
+      "suffix": "points",
+      "hints": [
+        "Ignore the bar heights and read the numbers on top.",
+        "Model A scores 88% and Model C scores 94%.",
+        "Subtract: 94 − 88."
+      ],
+      "explanation": "6 points. The axis starts at 85%, not 0, so a small gap looks huge. Drawn from 0, the three bars would be almost the same height."
+    },
+    {
+      "id": "errors-by-count",
+      "kind": "order",
+      "prompt": "Four AI tools answer different numbers of questions. Put them in order by how many wrong answers you'd expect, most wrong first.",
+      "items": [
+        "1,000 answers, 99% right",
+        "200 answers, 90% right",
+        "50 answers, 70% right",
+        "5,000 answers, 99.9% right"
+      ],
+      "answer": [1, 2, 0, 3],
+      "hints": [
+        "Turn each rate into a count: answers × the share that's wrong.",
+        "99% right means 1% wrong, and 1% of 1,000 is 10.",
+        "The wrong answers come to 10, 20, 15 and 5."
+      ],
+      "explanation": "200 at 90% gives 20 wrong, 50 at 70% gives 15, 1,000 at 99% gives 10, and 5,000 at 99.9% gives 5. The least accurate tool isn't the one with the most mistakes: volume counts too."
+    }
+  ],
+  "star": {
+    "id": "ai-one-percent",
+    "kind": "spot",
+    "intro": "An AI assistant decides whether its replies to customers need checking. Tap the step where it first goes wrong.",
+    "steps": [
+      "The reply tool is 99% accurate, so 1% of its replies are wrong.",
+      "This month it will answer 2,000 customer emails.",
+      "1% of 2,000 is 2.",
+      "About 2 wrong replies is too few to be worth checking."
+    ],
+    "answer": 2,
+    "hints": [
+      "Check the arithmetic in each step.",
+      "1% means 1 in every 100.",
+      "2,000 has 20 hundreds in it."
+    ],
+    "explanation": "Step 3: 1% of 2,000 is 20, not 2. Twenty wrong replies to customers is a lot more worth catching, so step 4 falls with it."
+  }
+}
