@@ -21,7 +21,8 @@ export type DayRecord = {
 /** Everything stored for one player: the day they started and a record per played date. */
 export type Progress = { v: 1; start: DateKey; days: Record<DateKey, DayRecord> };
 
-const KEY = "crispwit:progress:v1";
+/** Name of the localStorage item that holds the progress (public, not a secret). */
+const PROGRESS_ITEM = "crispwit:progress:v1";
 /** Puzzle numbers on the share card count from this date, like “Wordle #1234”. */
 const EPOCH: DateKey = "2026-12-01";
 /** Days to finish each week for the week to count as done. */
@@ -34,7 +35,7 @@ const listeners = new Set<() => void>();
 function read(): Progress {
   let raw: string | null;
   try {
-    raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(PROGRESS_ITEM);
   } catch {
     // Storage blocked (private mode, embedded view): keep progress in memory only.
     cached ??= { v: 1, start: toKey(new Date()), days: {} };
@@ -55,7 +56,7 @@ function write(next: Progress) {
   cached = next;
   cachedRaw = JSON.stringify(next);
   try {
-    localStorage.setItem(KEY, cachedRaw);
+    localStorage.setItem(PROGRESS_ITEM, cachedRaw);
   } catch {
     /* keep working in memory */
   }
@@ -64,7 +65,7 @@ function write(next: Progress) {
 
 function subscribe(cb: () => void) {
   listeners.add(cb);
-  const onStorage = (e: StorageEvent) => e.key === KEY && cb();
+  const onStorage = (e: StorageEvent) => e.key === PROGRESS_ITEM && cb();
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(cb);
