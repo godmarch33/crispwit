@@ -106,5 +106,5 @@ docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после 
 
 - **L2:** деплой на Vercel. Preview на каждый PR, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`.
 - **L1:** e2e-тесты квиза, оплаты и входа появятся вместе с этими экранами (Q2, Q4, D2). Пороги покрытия поднимаются по мере роста тестов.
-- **Обновление окружения:** переход на Node 24 и Vitest 5, после чего снять `overrides.vite` и исключения в Dependabot.
+- **Обновление окружения:** TypeScript 6.1+ и 7 — когда их поддержат `typescript-eslint`, `eslint-config-next` и typedoc (сдвинуть границу исключения в `dependabot.yml`). Playwright обновляется вручную вместе с образом (`docs/testing.md`).
 - **typedoc:** после релиза с minimatch 11 снять `overrides.typedoc` и `patches/typedoc+0.28.20.patch` (`docs/security.md`).

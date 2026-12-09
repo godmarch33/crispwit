@@ -64,12 +64,12 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - ключи не просить в чате.
 - Мобильная вёрстка в первую очередь: колонка `max-w-md`, кнопки высотой не меньше 44px, видимый фокус, `motion-safe:` для анимаций.
 - **Тесты** (подробно — `docs/testing.md`):
-  - Vitest 4, файлы `*.test.ts` рядом с кодом, общие фикстуры в `src/test/fixtures.ts`; `npm test` — один прогон, `npm run test:watch` — в режиме наблюдения.
+  - Vitest 5, файлы `*.test.ts` рядом с кодом, общие фикстуры в `src/test/fixtures.ts`; `npm test` — один прогон, `npm run test:watch` — в режиме наблюдения.
   - Компонентные тесты — `*.test.tsx` рядом с компонентом, jsdom и Testing Library: ищи элементы по ролям и подписям, как их видит игрок, без `data-testid` и классов.
   - E2E и пиксельные — `e2e/`, Playwright против собранного приложения, время зафиксировано в `e2e/support/test.ts`. Ответы задач берутся из `content/days`, а не пишутся в тесте.
   - Тесты идут в часовом поясе `America/New_York` (переход на летнее время), его задаёт `vitest.config.mts`.
   - Не завязывай тесты на конкретный контент дней: бери фикстуры или `DAYS` по индексу.
-  - Vitest 5 требует Node 24.15+, а локально Node 22. `overrides.vite: ^7` в `package.json` обходит падение npm на цепочке peer-зависимостей vite 8 → devtools → vitest 5. Снять при переходе на Node 24 и Vitest 5.
+  - TypeScript держится на 6.0.x (`~6.0.3`): `typescript-eslint` и `eslint-config-next` принимают < 6.1, typedoc — ≤ 6.0 (исключение в `.github/dependabot.yml`).
   - `overrides.typedoc.minimatch: ^11.0.8` и патч `patches/typedoc+0.28.20.patch` (применяет `postinstall` через `patch-package`) закрывают уязвимости minimatch 10.x в typedoc: minimatch 11 убрал `matchOne`, патч повторяет upstream-фикс TypeStrong/typedoc#3169. Снять оба, когда typedoc выпустит версию с minimatch 11 (issue #3150); при обновлении typedoc `patch-package` упадёт на несовпадении версии — это сигнал.
 
 ## Чистый код
