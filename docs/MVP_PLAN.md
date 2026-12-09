@@ -35,7 +35,7 @@
 | 5. Аналитика | 0 | 3 |
 | 6. Качество и релиз | 0 | 5 |
 | 7. Маркетинг | 0 | 5 |
-| 8. Задачи основателя | 1 | 13 |
+| 8. Задачи основателя | 2 | 13 |
 
 **Следующая задача для агента:** `C2`.
 
@@ -216,7 +216,7 @@
   - Заметка из обновления до Node 24: Vercel берёт мажорную версию Node из `engines.node` (`24.x`); сверить в настройках проекта, что там не задана другая.
   - Заметка из L5: test на Render уже запускает артефакт CI из `main` (образ `docker/server/Dockerfile`); test не закрыт от поисковиков — добавить `noindex` для не-production вместе с настройками production. Превью PR уже работают на Netlify (`docs/environments.md`). Vercel Hobby разрешает только некоммерческое использование, поэтому для Crispwit нужен Pro, и превью Vercel появятся вместе с ним. Тогда решить, оставить ли Netlify.
   - Заметка из L1: проверить, что Vercel отдаёт заголовки безопасности из `next.config.ts` (e2e `security-headers.spec.ts` можно прогнать против preview через `BASE_URL`); страницы 404 и 500 без деталей ошибки (OWASP A10, ZAP 90022).
-- [r] **L5** 🤝 **Окружения dev, preview и test.** Ветка `claude/L5-test-env` (слита в PR #19), исправления деплоя — `claude/L5-test-image-skip` (PR #20), `claude/L5-server-hostname`, 2026-12-09, по запросу основателя.
+- [r] **L5** 🤝 **Окружения dev, preview и test.** Ветка `claude/L5-test-env` (слита в PR #19), исправления деплоя — `claude/L5-test-image-skip` (PR #20), `claude/L5-server-hostname` (PR #21), 2026-12-09, по запросу основателя.
   - test: после каждого слияния в `main`, когда CI зелёный, тот же артефакт уезжает на Render Free. Jobs `test-image` (образ `docker/server/Dockerfile` в GHCR с аттестацией) и `test-deploy` (deploy hook, ожидание нового `BUILD_ID` через `scripts/wait-for-build.sh`, e2e против test) идут в `ci.yml` после CI result. Тесты: `scripts/wait-for-build.test.ts`, Node образа — в `scripts/toolchain.test.ts`.
   - preview: Netlify Deploy Preview на каждый PR. Тариф Free разрешает коммерческое использование, превью не тратят кредиты. В `netlify.toml` превью собираются через `npm run build`, production-сборки пропускаются (по 15 кредитов из 300 в месяц). Контракт фиксирует тест `scripts/netlify.test.ts`.
   - dev: Docker Compose (`compose.yaml`, `docker/dev/Dockerfile`, ярлыки в `Makefile`: `make up`, `make check`, `make start` и другие). Зависимости контейнер ставит сам, когда меняется `package-lock.json` (`scripts/dev-container.sh`, тест `scripts/dev-container.test.ts`). Node в образе сверяет `scripts/toolchain.test.ts`. Ещё: настройка редактора под TypeScript 7, просмотр с телефона по Wi-Fi (`ALLOWED_DEV_ORIGINS`).
@@ -276,7 +276,7 @@
 - [ ] **O10** 👤 Рекламный бюджет $2–3 тыс. и решение на 14-й день.
 - [x] **O11** 👤 **Snyk:** токен положен в `security-scan` 2026-12-09, Snyk в CI проверяет зависимости и код. положить токен в GitHub Environment `security-scan` (`gh secret set SNYK_TOKEN --env security-scan`; команда спросит значение сама). До этого job Snyk в CI проходит с предупреждением. Шаги — `docs/security.md`. Сделано 2026-12-09: Snyk Code включён в организации `godmarch33`, CI передаёт `--org=godmarch33`.
 - [ ] **O12** 👤 **Netlify для превью PR** (`L5`): зарегистрироваться через GitHub на тарифе Free, подключить репозиторий, выключить Netlify Drawer, проверить первое превью. Шаги — `docs/environments.md`, раздел «Preview», «Настройка».
-- [ ] **O13** 👤 **Render для test** (`L5`), после слияния PR с L5: сделать образ `ghcr.io/godmarch33/crispwit` публичным, создать на Render Free сервис из образа, окружение `test` (только `main`) с секретом `RENDER_DEPLOY_HOOK`, переменная `TEST_URL`. Шаги — `docs/environments.md`, раздел «Test», «Настройка».
+- [x] **O13** 👤 **Render для test** (`L5`). Сделано 2026-12-09: сервис `crispwit-test` из образа (Free), окружение `test` (только `main`), секрет `RENDER_DEPLOY_HOOK`, `TEST_URL` = https://crispwit-test.onrender.com. Было: после слияния PR с L5 сделать образ `ghcr.io/godmarch33/crispwit` публичным, создать на Render Free сервис из образа, окружение `test` (только `main`) с секретом `RENDER_DEPLOY_HOOK`, переменная `TEST_URL`. Шаги — `docs/environments.md`, раздел «Test», «Настройка».
 
 ---
 
@@ -322,6 +322,12 @@
 ## 13. Журнал сессий
 
 Новые записи сверху. Формат: дата · задача · ветка или PR · что сделано · что осталось или риски.
+
+- 2026-12-09 · L5, test работает · `claude/L5-test-env-live` · По просьбе основателя действия сделаны в его Chrome и через `gh`; секрет основатель ввёл сам.
+  - Render: Git-сервис `crispwit` удалён (основатель разрешил). Создан `crispwit-test` из образа `ghcr.io/godmarch33/crispwit:main`: Free (Render по умолчанию предлагал $7/мес), регион Ohio, health check `/today`. Сервер слушает `0.0.0.0:10000`, исправление PR #21 работает.
+  - GitHub: окружение `test` с правилом «только `main`» и переменная `TEST_URL` — через `gh api`. Секрет `RENDER_DEPLOY_HOOK` основатель добавил сам.
+  - Первый деплой через CI (ручной запуск на `main`, прогон 48235940724): образ → deploy hook с digest → `wait-for-build` увидел новый `BUILD_ID` → e2e против https://crispwit-test.onrender.com 10/10. В GitHub Environments → test записан деплой `e6ca7b7`. Ещё до него e2e против test локально — тоже 10/10; заголовки безопасности на месте, `X-Powered-By` нет.
+  - Осталось: превью Netlify (`O12`); ruleset для `main` с обязательным CI result (PR #19–21 слиты до него); `noindex` для test (заметка в L2).
 
 - 2026-12-09 · L5, настройка test с основателем: образ и HOSTNAME · `claude/L5-server-hostname` ·
   - После PR #20 job «Test environment image» на `main` запустился, но GHCR отклонил манифест (`denied`): пакет `crispwit` уже существовал без доступа для репозитория. Основатель дал репозиторию роль Write в Manage Actions access; перезапуск прошёл, образ `ghcr.io/godmarch33/crispwit:main` опубликован и публичен, аттестация на месте.
