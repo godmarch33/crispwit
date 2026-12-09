@@ -5,7 +5,7 @@
   "exclude": ["**/*.test.ts"],
   "out": "docs-site",
   "readme": "README.md",
-  "projectDocuments": ["docs/ci-cd.md", "docs/testing.md", "docs/security.md", "docs/MVP_PLAN.md", "content/README.md"],
+  "projectDocuments": ["docs/environments.md", "docs/ci-cd.md", "docs/testing.md", "docs/security.md", "docs/MVP_PLAN.md", "content/README.md"],
   "requiredToBeDocumented": ["Function", "Variable", "TypeAlias", "Interface", "Class", "Enum"],
   "validation": { "notExported": true, "invalidLink": true, "notDocumented": true },
   "treatValidationWarningsAsErrors": true

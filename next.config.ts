@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Hosts besides localhost that may load the dev server's resources, comma-separated: the computer's
+  // Wi-Fi address for a phone (docs/environments.md). Only `next dev` reads it.
+  allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean),
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

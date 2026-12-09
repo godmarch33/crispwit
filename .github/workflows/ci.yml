@@ -322,3 +322,118 @@ jobs:
           for r in $RESULTS; do
             if [[ "$r" == "failure" || "$r" == "cancelled" ]]; then exit 1; fi
           done
+
+  # The test environment (docs/environments.md): after every check passed on main, the same artifact becomes
+  # a container image in GHCR (docker/server/Dockerfile), Render runs it, and the e2e tests check the site.
+  # These jobs run after CI result, not inside it: a pull request never deploys. Running CI by hand on main
+  # (workflow_dispatch) redeploys main.
+  test-image:
+    name: Test environment image
+    needs: result
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # push the image to GHCR
+      id-token: write # image provenance
+      attestations: write # image provenance
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+      build-id: ${{ steps.unpack.outputs.build-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: crispwit-build
+          path: dist
+      - name: Verify checksum and unpack
+        id: unpack
+        run: |
+          (cd dist && sha256sum --check ./*.sha256)
+          mkdir -p "$RUNNER_TEMP/image"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/image"
+          echo "build-id=$(cat "$RUNNER_TEMP/image/crispwit/.next/BUILD_ID")" >> "$GITHUB_OUTPUT"
+      - name: Build and push the image
+        id: push
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+          docker build --file docker/server/Dockerfile --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:main" "$RUNNER_TEMP/image"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:main"
+          image=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=${image#*@}" >> "$GITHUB_OUTPUT"
+      - name: Attest image provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - name: Summary
+        env:
+          PUSHED: ${{ steps.push.outputs.image }}
+        run: |
+          echo "### Test environment image: \`$PUSHED\`" >> "$GITHUB_STEP_SUMMARY"
+
+  test-deploy:
+    name: Deploy and check the test environment
+    needs: test-image
+    # Off until the repository variable TEST_URL is set (docs/environments.md); the image is published anyway.
+    if: ${{ vars.TEST_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    # One deploy at a time; a newer main build waiting in line replaces an older one.
+    concurrency:
+      group: test-environment
+      cancel-in-progress: false
+    environment:
+      name: test
+      url: ${{ vars.TEST_URL }}
+    env:
+      TEST_URL: ${{ vars.TEST_URL }}
+      BUILD_ID: ${{ needs.test-image.outputs.build-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask Render to run the image
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMAGE: ${{ needs.test-image.outputs.image }}
+        run: |
+          if [[ -z "$DEPLOY_HOOK" ]]; then
+            echo "::error::RENDER_DEPLOY_HOOK is missing in the test environment (docs/environments.md)"
+            exit 1
+          fi
+          curl --fail --silent --show-error --output /dev/null "${DEPLOY_HOOK}&imgURL=$(jq -rn --arg image "$IMAGE" '$image | @uri')"
+      - name: Wait until the test environment serves this build
+        run: bash scripts/wait-for-build.sh "$TEST_URL" "$BUILD_ID" 600
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: E2E tests against the test environment
+        env:
+          BASE_URL: ${{ vars.TEST_URL }}
+        run: bash scripts/playwright-docker.sh --project e2e
+      - name: Upload reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-env-e2e-reports
+          path: reports/
+          retention-days: 14
+      - name: Summary
+        run: |
+          echo "### Test environment: $TEST_URL runs \`${GITHUB_SHA:0:12}\` (build \`$BUILD_ID\`)" >> "$GITHUB_STEP_SUMMARY"

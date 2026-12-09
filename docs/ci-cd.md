@@ -10,7 +10,7 @@ title: CI/CD
 
 | Файл | Когда запускается | Что делает |
 |---|---|---|
-| `ci.yml` (CI) | каждый pull request (и смена его меток), каждый push в `main`, вызов из релиза | проверки, модульные и компонентные тесты с покрытием, сборка и упаковка артефакта, e2e и пиксельные тесты артефакта, сканы безопасности (ZAP, Semgrep, Snyk), документация, аудит зависимостей, охрана защищённых тестов |
+| `ci.yml` (CI) | каждый pull request (и смена его меток), каждый push в `main`, вызов из релиза | проверки, модульные и компонентные тесты с покрытием, сборка и упаковка артефакта, e2e и пиксельные тесты артефакта, сканы безопасности (ZAP, Semgrep, Snyk), документация, аудит зависимостей, охрана защищённых тестов; после слияния в `main` — образ артефакта и деплой в test на Render |
 | `release.yml` (Release) | push тега `vX.Y.Z` | сверяет тег с версией в `package.json`, прогоняет весь CI на этом коммите, публикует GitHub Release с артефактом |
 | `docs-pages.yml` (Docs on Pages) | после успешного CI на `main` | выкладывает документацию, собранную этим CI, на GitHub Pages (выключено, пока Pages не настроен) |
 | `codeql.yml` (CodeQL) | pull request, push в `main`, по понедельникам | анализ безопасности кода JS/TS и самих workflows |
@@ -32,8 +32,10 @@ title: CI/CD
 | Dependency audit | `npm audit` продакшен-зависимостей (high и выше); в PR — dependency review новых зависимостей | — |
 | Protected tests unchanged | только в PR: падает, если изменены или удалены компонентные, e2e или пиксельные тесты, пока основатель не поставил метку `tests-approved` | — |
 | **CI result** | общий итог: падает, если упал или отменён любой job выше | — |
+| Test environment image | только `main` (push или ручной запуск), после CI result: артефакт → образ в GHCR (`docker/server/Dockerfile`) с аттестацией | образ `ghcr.io/godmarch33/crispwit:<коммит>` и `:main` |
+| Deploy and check the test environment | после образа, если задана переменная `TEST_URL`: deploy hook Render с образом по digest, ожидание нового `BUILD_ID` (`scripts/wait-for-build.sh`), e2e против test (`docs/environments.md`) | `test-env-e2e-reports` при падении |
 
-Защиту ветки `main` достаточно настроить на одну обязательную проверку — **CI result**. Новые jobs добавляются в её `needs`, и настройки репозитория менять не нужно.
+Защиту ветки `main` достаточно настроить на одну обязательную проверку — **CI result**. Новые jobs добавляются в её `needs`, и настройки репозитория менять не нужно. Исключение — два job деплоя в test: они идут после CI result и только на `main`, так что pull request никогда не деплоит.
 
 ## Node и TypeScript
 
@@ -99,18 +101,18 @@ PORT=3000 node crispwit/server.js
 ## Безопасность цепочки поставки
 
 - **Actions закреплены по SHA коммита** с комментарием версии. Dependabot обновляет их раз в неделю.
-- **Минимальные права.** По умолчанию `contents: read` или `permissions: {}`. Права на запись выдаются только тем jobs, которым они нужны: аттестация, релиз, Pages, CodeQL и загрузка SARIF Semgrep (`security-events: write`).
+- **Минимальные права.** По умолчанию `contents: read` или `permissions: {}`. Права на запись выдаются только тем jobs, которым они нужны: аттестация, релиз, Pages, CodeQL и загрузка SARIF Semgrep (`security-events: write`), публикация образа test (`packages: write`). Релиз передаёт вызванному CI и `packages: write`: GitHub сверяет права вложенных jobs при загрузке, даже если на теге job образа пропускается.
 - **Токен не остаётся в рабочей копии:** `persist-credentials: false` в каждом `checkout`.
 - **Docs on Pages запускается только для доверенных прогонов:** успешный CI после push в `main`, не pull request.
-- **Секреты — только в GitHub Environments.** Сейчас один: `SNYK_TOKEN` в окружении `security-scan` (без одобрения, токен только читает; настройка в `docs/security.md`). Ключи Vercel и Supabase появятся в L2 и D1, для production — с обязательным одобрением.
+- **Секреты — только в GitHub Environments.** `SNYK_TOKEN` — в окружении `security-scan` (без одобрения, токен только читает; настройка в `docs/security.md`). `RENDER_DEPLOY_HOOK` — в окружении `test`, куда деплоить может только ветка `main`; одобрения нет, test обновляется сам после каждого слияния (`docs/environments.md`). Ключи Vercel и Supabase появятся в L2 и D1, для production — с обязательным одобрением.
 - **Проверки уязвимостей:** CodeQL (`security-extended`), Semgrep OWASP Top 10, ZAP baseline, Snyk, dependency review в PR, `npm audit` на каждом прогоне. Карта по OWASP Top 10:2025 — в `docs/security.md`.
-- **Docker-образы закреплены по digest:** Playwright, ZAP, Semgrep, actionlint. Обновляются вручную (`docs/testing.md`, `docs/security.md`).
+- **Docker-образы закреплены по digest:** Playwright, ZAP, Semgrep, actionlint, Node для dev-среды (`docker/dev/Dockerfile`, `docs/environments.md`). Обновляются вручную (`docs/testing.md`, `docs/security.md`).
 - **Карантин обновлений:** Dependabot предлагает версию не раньше чем через 7 дней после выхода (`cooldown`).
 
 ## Те же проверки локально
 
 ```bash
-npm run lint && npm run typecheck && npm run test:coverage && npm run tokens:check && npm run content:check && npm run docs && npm run build
+npm run check                                           # lint, typecheck, test:coverage, tokens:check, content:check, docs, build (в Docker: make check)
 npm run package                                         # dist/crispwit-*.tar.gz
 npm run e2e                                             # e2e против сборки (Playwright сам запустит npm start)
 npm run visual                                          # пиксельные тесты в закреплённом образе Playwright
@@ -127,10 +129,11 @@ docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12   # после 
 3. **Code security** (Settings → Code security): Dependency graph и Dependabot alerts включены 2026-12-09 (без них dependency review в CI получает 403); secret scanning и push protection уже включены. Остаётся по желанию включить Dependabot security updates.
 4. **Snyk:** токен в окружении `security-scan`, см. `docs/security.md`.
 5. **Метка `tests-approved`** для одобрения изменений защищённых тестов (`docs/testing.md`); ставит только основатель.
+6. **Test-среда:** публичный образ в GHCR, сервис на Render, окружение `test` с секретом `RENDER_DEPLOY_HOOK` и переменная `TEST_URL` — `docs/environments.md`, раздел «Test».
 
 ## Что дальше
 
-- **L2:** деплой на Vercel. Preview на каждый PR, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`.
+- **L2:** деплой на Vercel, production из `main`. Решить, собирает ли Vercel сам или выкладывает готовую сборку через `vercel deploy --prebuilt`. Превью каждого PR уже есть (Netlify Deploy Preview, вне GitHub Actions), test из `main` — тот же артефакт на Render (`docs/environments.md`).
 - **L1:** e2e-тесты квиза, оплаты и входа появятся вместе с этими экранами (Q2, Q4, D2). Пороги покрытия поднимаются по мере роста тестов.
 - **Обновление окружения:** снять схему TypeScript 6 + 7, когда инструменты поддержат TypeScript 7 (раздел «Node и TypeScript»). Node 24 с 20 октября 2026 в режиме Maintenance LTS, Active LTS — Node 26. Переход на Node 26 — по решению основателя: `.nvmrc`, `engines.node` и `@types/node` меняются вместе, их сверяет `scripts/toolchain.test.ts`. Playwright обновляется вручную вместе с образом (`docs/testing.md`).
 - **typedoc:** после релиза с minimatch 11 снять `overrides.typedoc` и `patches/typedoc+0.28.20.patch` (`docs/security.md`).

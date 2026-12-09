@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // The toolchain contract. Node runs in one major version everywhere: CI reads .nvmrc, the host reads
-// engines.node, and the Node types describe that same runtime. TypeScript 7 checks the code, while tools
+// engines.node, the dev container starts from that Node image, and the Node types describe that same runtime. TypeScript 7 checks the code, while tools
 // that load the compiler API (typescript-eslint, typedoc, next build) get TypeScript 6.0, because
 // TypeScript 7 has no JavaScript API yet. Installing TypeScript 7 as `typescript` broke npm ci once (PR #8).
 const ROOT = join(import.meta.dirname, "..");
@@ -20,6 +20,13 @@ describe("toolchain", () => {
     const { engines } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
     expect(engines?.node).toBe(`${runtimeMajor}.x`);
+  });
+
+  it.each(["dev", "server"])("runs the %s container on the Node major that CI runs", (container) => {
+    const dockerfile = readFileSync(join(ROOT, "docker", container, "Dockerfile"), "utf8");
+    const image = /^FROM node:(\S+)/m.exec(dockerfile)?.[1] ?? "";
+
+    expect(majorOf(image)).toBe(runtimeMajor);
   });
 
   it("types Node APIs for the runtime, not a newer one", () => {

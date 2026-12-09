@@ -62,6 +62,7 @@ Crispwit — ежедневная 5-минутная задача на мышл�
   - ключи сервисов — только в переменных окружения;
   - в репозитории только `.env.example` без значений;
   - ключи не просить в чате.
+- **Dev-среда — Docker Compose** (`compose.yaml`, `docker/dev/Dockerfile`, ярлыки в `Makefile`, подробно — `docs/environments.md`). Всё, что нужно новому коду для локального запуска (сервис вроде базы, системный пакет, переменная окружения), добавляется в `compose.yaml` или `docker/dev/Dockerfile` в той же ветке, что и сам код, и проверяется через `make up` и `make check`. npm-пакеты контейнер ставит сам при старте. Образы закрепляются по digest.
 - Мобильная вёрстка в первую очередь: колонка `max-w-md`, кнопки высотой не меньше 44px, видимый фокус, `motion-safe:` для анимаций.
 - **Тесты** (подробно — `docs/testing.md`):
   - Vitest 5, файлы `*.test.ts` рядом с кодом, общие фикстуры в `src/test/fixtures.ts`; `npm test` — один прогон, `npm run test:watch` — в режиме наблюдения.
@@ -157,8 +158,8 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 
 ## CI/CD
 
-- GitHub Actions: `ci.yml` (проверки, модульные и компонентные тесты, сборка, артефакт, e2e и пиксельные тесты, сканы OWASP Top 10 — ZAP и Semgrep, Snyk, документация, аудит, охрана защищённых тестов), `release.yml` (релиз по тегу `vX.Y.Z`), `docs-pages.yml`, `codeql.yml`, Dependabot. Подробно — в `docs/ci-cd.md` и `docs/security.md`.
-- **Обязательная проверка — одна, CI result.** Новый job добавляй в его `needs`.
+- GitHub Actions: `ci.yml` (проверки, модульные и компонентные тесты, сборка, артефакт, e2e и пиксельные тесты, сканы OWASP Top 10 — ZAP и Semgrep, Snyk, документация, аудит, охрана защищённых тестов; после слияния — деплой артефакта в test на Render), `release.yml` (релиз по тегу `vX.Y.Z`), `docs-pages.yml`, `codeql.yml`, Dependabot. Подробно — в `docs/ci-cd.md` и `docs/security.md`.
+- **Обязательная проверка — одна, CI result.** Новый job добавляй в его `needs`. Исключение — деплой в test (`test-image`, `test-deploy`): он идёт после CI result и только на `main`.
 - **Правила для workflows:**
   - actions закрепляются по SHA коммита с комментарием версии, Docker-образы — по digest;
   - права по умолчанию `contents: read`, запись — только job, которому она нужна;
@@ -181,4 +182,5 @@ Crispwit — ежедневная 5-минутная задача на мышл�
 - `next.config.ts` — заголовки безопасности; `.zap/rules.tsv` — правила ZAP; `docs/security.md` — проверки безопасности и OWASP Top 10.
 - `docs/design/mvp-v2.png` — снимок макета дизайна v2 (Claude Design закрывается 14 декабря 2026).
 - `.github/` — workflows и Dependabot; `docs/ci-cd.md` — как устроены CI/CD; `scripts/package-artifact.sh` — упаковка артефакта в `dist/`; `typedoc.json` — документация в `docs-site/`.
+- `compose.yaml`, `docker/dev/`, `Makefile`, `scripts/dev-container.sh` — dev-среда в Docker (`make up`); `netlify.toml` — превью каждого PR; `docker/server/` и `scripts/wait-for-build.sh` — test-среда на Render (образ артефакта, ожидание деплоя); `docs/environments.md` — все среды.
 - `docs/MVP_PLAN.md` — план; `docs/business-plan/` — бизнес-план и финмодель.
