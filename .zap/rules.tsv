@@ -1,7 +1,7 @@
 # ZAP baseline rules for scripts/zap-baseline.sh (OWASP Top 10 web scan). Every rule fails CI,
 # except the ones below marked INFO (informational, listed in the report) or WARN (accepted risk, reason given).
 # Change a rule's level only with a reason in this file and in docs/security.md.
-# Format: rule id <tab> IGNORE|INFO|WARN|FAIL <tab> (name) reason
+# Format: rule id <tab> IGNORE|INFO|WARN|FAIL <tab> (name) reason; or rule id <tab> OUTOFSCOPE <tab> URL regex (reason above it).
 10003	FAIL	(Vulnerable JS Library (Powered by Retire.js))
 10009	FAIL	(In Page Banner Information Leak)
 10010	FAIL	(Cookie No HttpOnly Flag)
@@ -20,6 +20,9 @@
 10029	FAIL	(Cookie Poisoning)
 10030	FAIL	(User Controllable Charset)
 10031	FAIL	(User Controllable HTML Element Attribute (Potential XSS))
+# 10031 is out of scope on share pages /s/<number>?g=<squares> only (accepted, docs/security.md): their preview image
+# address and og:url carry g by design. readSharedResult lets only the letters w, h, m and x through, React escapes attributes.
+10031	OUTOFSCOPE	https?://[^/]+/s/[0-9]+\?g=.*
 10032	FAIL	(Viewstate)
 10033	FAIL	(Directory Browsing)
 10034	FAIL	(Heartbleed OpenSSL Vulnerability (Indicative))

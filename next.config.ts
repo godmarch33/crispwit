@@ -27,6 +27,9 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/** Link-preview images are shown by other sites (chat apps, social networks), so they allow cross-origin loads. */
+const previewImageHeaders = [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }];
+
 const nextConfig: NextConfig = {
   // Self-contained server in .next/standalone: CI packs it as the build artifact (node server.js).
   output: "standalone",
@@ -37,7 +40,12 @@ const nextConfig: NextConfig = {
   // Wi-Fi address for a phone (docs/environments.md). Only `next dev` reads it.
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean),
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // A later rule overrides an earlier one for the same header.
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/opengraph-image", headers: previewImageHeaders },
+      { source: "/s/:n/og", headers: previewImageHeaders },
+    ];
   },
   turbopack: {
     rules: {

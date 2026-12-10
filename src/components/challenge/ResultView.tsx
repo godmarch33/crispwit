@@ -9,7 +9,7 @@ import type { Day } from "@/lib/types";
 import { Tiles, tileStates } from "./Tiles";
 import { ShareResult } from "./ShareResult";
 import { WeekStrip } from "./WeekStrip";
-import { shareText } from "./share";
+import { shareMessage } from "./share";
 
 export function ResultView({ day, record, progress, today }: { day: Day; record: DayRecord; progress: Progress; today: DateKey }) {
   const n = puzzleNumber(today);
@@ -48,7 +48,7 @@ export function ResultView({ day, record, progress, today }: { day: Day; record:
           </div>
         </div>
 
-        <ShareResult text={shareText(day, record.outcomes, n)} />
+        <ShareResult message={shareMessage(day, record.outcomes, n)} />
       </section>
 
       <div className="mt-8">
