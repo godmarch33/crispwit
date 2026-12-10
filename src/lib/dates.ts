@@ -37,3 +37,8 @@ export function weekOf(key: DateKey): DateKey[] {
 export function longDate(key: DateKey): string {
   return fromKey(key).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 }
+
+/** A date as policies write it, e.g. "December 9, 2026". */
+export function fullDate(key: DateKey): string {
+  return fromKey(key).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
