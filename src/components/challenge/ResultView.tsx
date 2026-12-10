@@ -1,21 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
 import { TOPIC_LABEL } from "@/content/days";
 import type { DateKey } from "@/lib/dates";
 import { puzzleNumber, type DayRecord, type Progress } from "@/lib/progress";
 import type { Day } from "@/lib/types";
 import { Tiles, tileStates } from "./Tiles";
+import { ShareResult } from "./ShareResult";
 import { WeekStrip } from "./WeekStrip";
 import { shareText } from "./share";
 
 export function ResultView({ day, record, progress, today }: { day: Day; record: DayRecord; progress: Progress; today: DateKey }) {
-  const [copied, setCopied] = useState<"idle" | "ok" | "fail">("idle");
+  const n = puzzleNumber(today);
   const own = day.tasks.filter((t) => record.outcomes[t.id] === "solved").length;
   const starClean = record.outcomes[day.star.id] === "solved";
-  const text = shareText(day, record.outcomes, puzzleNumber(today));
 
   const headline =
     own === 3 && starClean
@@ -25,17 +24,6 @@ export function ResultView({ day, record, progress, today }: { day: Day; record:
         : own === 0
           ? "Done. Tomorrow builds on this."
           : `${own === 1 ? "One" : "Two"} on your own. Done for today.`;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied("ok");
-    } catch {
-      setCopied("fail");
-    }
-  }
-
-  const n = puzzleNumber(today);
 
   return (
     <div className="flex flex-col pb-[max(16px,env(safe-area-inset-bottom))]">
@@ -60,16 +48,7 @@ export function ResultView({ day, record, progress, today }: { day: Day; record:
           </div>
         </div>
 
-        <button type="button" onClick={copy} className="mt-5 h-14 w-full rounded-full bg-primary text-[17px] font-bold text-on-primary">
-          {copied === "ok" ? "Copied. Paste it anywhere." : "Copy your result"}
-        </button>
-        {copied === "fail" && (
-          <>
-            <p className="mt-3 text-[15px] text-ink-muted">Copy didn&apos;t work here. Select the text below instead.</p>
-            <pre className="mt-2 select-all whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-[15px]">{text}</pre>
-          </>
-        )}
-        <p className="mt-2.5 text-[15px] text-ink-muted">Shares the squares only, never the answers.</p>
+        <ShareResult text={shareText(day, record.outcomes, n)} />
       </section>
 
       <div className="mt-8">
