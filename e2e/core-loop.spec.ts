@@ -38,7 +38,7 @@ test("a new player solves the whole day on their own and copies a spoiler-free r
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A perfect day.");
   await page.getByRole("button", { name: "Copy your result" }).click();
   await expect(page.getByRole("button", { name: "Copied. Paste it anywhere." })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Crispwit #9 · 3/3 on my own\n🟧🟧🟧 ⭐\ncrispwit.com");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Crispwit #9 · 3 of 3 on my own\n🟧🟧🟧 ⭐\nhttps://crispwit.com/s/9?g=wwww");
 
   await page.getByRole("link", { name: "Back to today", exact: true }).click();
   await expect(page.getByRole("link", { name: "See your result" })).toBeVisible();
