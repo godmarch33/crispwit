@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
+import { ServiceWorker } from "@/components/offline/ServiceWorker";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import tokens from "@/styles/tokens.json";
 import "./globals.css";
@@ -29,7 +30,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${grotesk.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-bg text-ink font-sans">{children}</body>
+      <body className="min-h-full flex flex-col bg-bg text-ink font-sans">
+        {children}
+        <ServiceWorker />
+      </body>
     </html>
   );
 }

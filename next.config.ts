@@ -30,6 +30,15 @@ const securityHeaders = [
 /** Link-preview images are shown by other sites (chat apps, social networks), so they allow cross-origin loads. */
 const previewImageHeaders = [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }];
 
+/**
+ * The service worker (public/sw.js): checked with the server on every update so a fix reaches phones at once,
+ * and limited to the site's own resources, which is all it fetches.
+ */
+const serviceWorkerHeaders = [
+  { key: "Cache-Control", value: "no-cache" },
+  { key: "Content-Security-Policy", value: "default-src 'self'" },
+];
+
 const nextConfig: NextConfig = {
   // Self-contained server in .next/standalone: CI packs it as the build artifact (node server.js).
   output: "standalone",
@@ -45,6 +54,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/opengraph-image", headers: previewImageHeaders },
       { source: "/s/:n/og", headers: previewImageHeaders },
+      { source: "/sw.js", headers: serviceWorkerHeaders },
     ];
   },
   turbopack: {
