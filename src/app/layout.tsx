@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
-import { SITE_URL } from "@/lib/site";
+import { ServiceWorker } from "@/components/offline/ServiceWorker";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import tokens from "@/styles/tokens.json";
 import "./globals.css";
 
 const grotesk = Schibsted_Grotesk({
@@ -10,22 +12,28 @@ const grotesk = Schibsted_Grotesk({
 
 export const metadata: Metadata = {
   title: { default: "Crispwit — Five minutes. One sharp win.", template: "%s · Crispwit" },
-  description: "A daily 5-minute thinking challenge on money, odds, data and AI. Solve it yourself, five days a week.",
+  description: SITE_DESCRIPTION,
   applicationName: "Crispwit",
   metadataBase: new URL(SITE_URL),
+  // The name under the icon on the iPhone Home Screen; without it iOS takes the page title.
+  appleWebApp: { title: "Crispwit" },
 };
 
 export const viewport: Viewport = {
+  // The browser bar takes the page background of each theme.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F9F9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0C1416" },
+    { media: "(prefers-color-scheme: light)", color: tokens.themes.light.bg },
+    { media: "(prefers-color-scheme: dark)", color: tokens.themes.dark.bg },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${grotesk.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-bg text-ink font-sans">{children}</body>
+      <body className="min-h-full flex flex-col bg-bg text-ink font-sans">
+        {children}
+        <ServiceWorker />
+      </body>
     </html>
   );
 }

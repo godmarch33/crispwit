@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/Wordmark";
 import { TOPIC_LABEL } from "@/content/days";
+import { useHomeScreenHint } from "@/hooks/useHomeScreenHint";
 import { longDate } from "@/lib/dates";
 import { dayFor, dayState, puzzleNumber, resetProgress, todayKey, useProgress } from "@/lib/progress";
+import { HomeScreenHint } from "./HomeScreenHint";
 import { Tiles, tileStates } from "./Tiles";
 import { WeekStrip } from "./WeekStrip";
 
@@ -16,6 +18,7 @@ const DONE_COPY = {
 
 export function TodayView() {
   const progress = useProgress();
+  const homeScreenHint = useHomeScreenHint(progress);
   if (!progress) return <div className="min-h-dvh bg-band" aria-busy />;
 
   const today = todayKey();
@@ -56,6 +59,7 @@ export function TodayView() {
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-7 px-5 pb-10 pt-7">
+        {homeScreenHint.visible && <HomeScreenHint onDismiss={homeScreenHint.dismiss} />}
         <WeekStrip progress={progress} today={today} />
 
         <section aria-label="What the colors mean">
