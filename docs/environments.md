@@ -95,6 +95,14 @@ make restart ALLOWED_DEV_ORIGINS=<IP>       # без Docker: ALLOWED_DEV_ORIGINS
 
 - Прогресс лежит в браузере, в `localStorage` под ключом `crispwit:progress:v1`. Чтобы начать заново, удалите его: DevTools → Application → Local Storage или `localStorage.removeItem("crispwit:progress:v1")` в консоли.
 - Задача дня выбирается по локальной дате устройства и меняется в полночь. В e2e и пиксельных тестах время зафиксировано (`e2e/support/test.ts`).
+- Подсказка «добавить на экран Домой» на Today появляется только в Safari на iPhone и iPad после трёх законченных дней; закрытую помнит `localStorage` под ключом `crispwit:home-screen-hint:dismissed`. В Chrome на компьютере её не увидеть: там нет `navigator.standalone`. Как подставить его — `e2e/support/home-screen.ts`.
+
+### Офлайн-страница и сервис-воркер
+
+- `next dev` сервис-воркер не регистрирует, чтобы офлайн-страница не мешала перезагрузке. Он работает в production-сборке: `make start` (порт 3001), `npm start`, preview и test.
+- Посмотреть офлайн-страницу: откройте сайт, в DevTools → Network включите Offline и перезагрузите. Сама страница открывается и напрямую: `/offline`.
+- Убрать воркер из браузера: DevTools → Application → Service workers → Unregister (и Storage → Clear site data).
+- Добавить на экран Домой и проверить запуск без браузерных панелей можно только по HTTPS: в preview или test.
 
 ### Тесты и проверки
 
