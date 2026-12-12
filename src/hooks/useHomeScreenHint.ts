@@ -41,11 +41,16 @@ function subscribeDismissed(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-/**
- * Whether Today shows how to add Crispwit to the Home Screen, and how to close it for good on this device.
- * Hidden on the server and during hydration, since only the browser knows what it is.
- */
-export function useHomeScreenHint(progress: Progress | null): { visible: boolean; dismiss: () => void } {
+/** The Home Screen hint as Today sees it. */
+export type HomeScreenHintState = {
+  /** Whether Today shows how to add Crispwit to the Home Screen. */
+  visible: boolean;
+  /** Closes the hint for good on this device. */
+  dismiss: () => void;
+};
+
+/** The Home Screen hint for `progress`. Hidden on the server and during hydration, since only the browser knows what it is. */
+export function useHomeScreenHint(progress: Progress | null): HomeScreenHintState {
   const addable = useSyncExternalStore(noSubscription, canAdd, () => false);
   const dismissed = useSyncExternalStore(subscribeDismissed, isDismissed, () => true);
   const visible = !!progress && showsHomeScreenHint({ canAdd: addable, finished: finishedDays(progress.days), dismissed });

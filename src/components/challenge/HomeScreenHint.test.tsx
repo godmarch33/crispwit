@@ -33,6 +33,11 @@ describe("HomeScreenHint", () => {
     expect(hint).toHaveTextContent("Tap Share, then Add to Home Screen.");
   });
 
+  it("points to the three dots, where Safari on iOS 26 keeps Share", () => {
+    render(<HomeScreenHint onDismiss={() => {}} />);
+    expect(screen.getByRole("region", { name: HINT })).toHaveTextContent("No Share button? Tap the three dots first.");
+  });
+
   it("closes with Got it", async () => {
     const onDismiss = vi.fn();
     render(<HomeScreenHint onDismiss={onDismiss} />);
